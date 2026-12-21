@@ -1,8 +1,11 @@
+import pandas as pd
 from fastapi import APIRouter, HTTPException, Request
 
 from analytics.eras import is_valid_era, normalize_era
+from analytics.player_profiles.winning_value import add_winning_value_columns
 from analytics.similarity import find_similar_teams
-from config import STARTING_LINEUPS_PATH, TEAM_PROFILES_PATH
+from analytics.team_report import build_team_report_index
+from config import PLAYER_SEASON_FEATURES_PATH, STARTING_LINEUPS_PATH, TEAM_FACTORS_PATH, TEAM_PROFILES_PATH
 from models.schemas import (
     Badge,
     EraSimilarTeamsResponse,
@@ -12,6 +15,7 @@ from models.schemas import (
     StatLeaders,
     StyleVector,
     TeamProfileResponse,
+    TeamReportResponse,
 )
 
 router = APIRouter(prefix="/team", tags=["team"])
@@ -104,6 +108,33 @@ def get_starting_lineup(team_id: int, season: str, request: Request):
     )
 
 
+def _player_season_features(request: Request) -> pd.DataFrame | None:
+    features = getattr(request.app.state, "player_season_features", None)
+    if features is None and PLAYER_SEASON_FEATURES_PATH.exists():
+        features = pd.read_parquet(PLAYER_SEASON_FEATURES_PATH)
+        request.app.state.player_season_features = features
+    return features
+
+
+def _team_report_index(request: Request) -> dict:
+    index = getattr(request.app.state, "team_report_index", None)
+    if index is None:
+        factors = pd.read_parquet(TEAM_FACTORS_PATH) if TEAM_FACTORS_PATH.exists() else None
+        features = _player_season_features(request)
+        values = add_winning_value_columns(features) if features is not None and not features.empty else None
+        index = build_team_report_index(getattr(request.app.state, "teams_df", None), factors, values)
+        request.app.state.team_report_index = index
+    return index
+
+
+@router.get("/{team_id}/{season}/report", response_model=TeamReportResponse)
+def get_team_report(team_id: int, season: str, request: Request):
+    report = _team_report_index(request).get(f"{team_id}:{season}")
+    if report is None:
+        raise HTTPException(status_code=404, detail="No team report for this season.")
+    return TeamReportResponse(team_id=team_id, season=season, **report)
+
+
 @router.get("/{team_id}/{season}", response_model=TeamProfileResponse)
 def get_team_profile(team_id: int, season: str, request: Request):
     key = f"{team_id}:{season}"
@@ -118,9 +149,9 @@ def get_team_profile(team_id: int, season: str, request: Request):
         )
 
     return TeamProfileResponse(
-        team_id=int(profile["team_id"]),
+        team_id=int(profile.get("team_id", team_id)),
         team_name=str(profile["team_name"]),
-        season=str(profile["season"]),
+        season=str(profile.get("season", season)),
         record=str(profile["record"]),
         win_pct=float(profile["win_pct"]),
         style_vector=StyleVector(**profile["style_vector"]),

@@ -98,6 +98,25 @@ def search_season_players(
         
     return results
 
+def _lineup_value_fields(request: Request, player: dict, season: str) -> dict:
+    from routers.players import _winning_value_index
+
+    source_id = player.get("counterpart_id") if player.get("is_prospect") else player.get("player_id")
+    if source_id is None:
+        return {}
+    index = _winning_value_index(request)
+    entry = index["seasons"].get(f"{source_id}|{season}") or index["careers"].get(str(source_id))
+    if not entry:
+        return {}
+    value = entry.get("possession_value") or {}
+    return {
+        "value_per36": value.get("per36"),
+        "value_percentile": value.get("percentile"),
+        "value_components": value.get("components") or {},
+        "value_label": value.get("label"),
+    }
+
+
 @router.post("/synergy", response_model=LineupSynergyResponse)
 def get_lineup_synergy(
     body: LineupSynergyRequest,
@@ -141,6 +160,8 @@ def get_lineup_synergy(
             season_baselines=season_baselines,
             synergy_model=getattr(request.app.state, "lineup_synergy_model", None),
         )
+        for player in res.get("players", []):
+            player.update(_lineup_value_fields(request, player, season))
         return LineupSynergyResponse(**res)
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e))

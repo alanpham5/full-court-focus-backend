@@ -7,7 +7,7 @@ within that season's player pool:
 - playstyle metrics (per-36 / rate values + within-season percentile),
 - archetypes and role (from within-season z-scores),
 - PFV/APFV (impact + versatility, §1.1-1.2, ranked within the season),
-- similar players (a season-specific similarity index over that season's pool).
+- similar players are filled in by the router from the all-seasons player-season pool.
 
 Bio fields (height, weight, draft) are season-invariant and are taken from the
 career profile when available, falling back to the season row.
@@ -26,8 +26,7 @@ from analytics.player_profiles.archetypes import (
     display_percentile,
     get_player_archetypes,
 )
-from analytics.player_profiles.features import PLAYSTYLE_METRIC_KEYS, STYLE_FEATURES
-from analytics.player_profiles.similarity import build_similarity_index
+from analytics.player_profiles.features import PLAYSTYLE_METRIC_KEYS
 
 SEASON_CREDIBILITY_MINUTES = 1500.0
 
@@ -162,10 +161,6 @@ def build_season_bundle(
     minutes = [float(v or 0.0) for v in frame.get("MIN", pd.Series([0.0] * len(frame)))]
     apfvs = calculate_impact_apfv_batch(pfvs, mpg_pctiles, minutes)
 
-    feature_cols = [c for c in STYLE_FEATURES if c in frame.columns]
-    feature_df = frame[["player_id", *feature_cols]].copy()
-    similar = build_similarity_index(frame, pd.DataFrame(), feature_df, k=10)
-
     bundle: dict[str, dict] = {}
     for i, row in frame.iterrows():
         pid = str(int(row["player_id"]))
@@ -197,7 +192,7 @@ def build_season_bundle(
             "playstyle_metrics": playstyle_metrics,
             "pfv": pfvs[i],
             "apfv": apfvs[i],
-            "similar_players": similar.get(pid, []),
+            "similar_players": [],
         }
 
     return bundle

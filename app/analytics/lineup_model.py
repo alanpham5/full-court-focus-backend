@@ -29,6 +29,9 @@ QUALITY_FEATURES = [
     "defense_mean",
     "availability_mean",
     "availability_floor",
+    "value_mean",
+    "value_top_two",
+    "value_floor",
 ]
 
 FIT_FEATURES = [
@@ -105,6 +108,13 @@ def _percentiles(rows: pd.DataFrame, column: str) -> np.ndarray:
     return np.asarray([_number(value) for value in values], dtype=float)
 
 
+def _percentiles_or(rows: pd.DataFrame, column: str, fallback: np.ndarray) -> np.ndarray:
+    if column not in rows:
+        return fallback
+    values = pd.to_numeric(rows[column], errors="coerce").to_numpy(dtype=float)
+    return np.where(np.isfinite(values), values, fallback)
+
+
 def _top(values: np.ndarray, rank: int = 1) -> float:
     if values.size == 0:
         return 50.0
@@ -160,6 +170,7 @@ def build_lineup_model_features(
         + 0.18 * efficiency
         + 0.15 * availability
     )
+    value = _percentiles_or(lineup_rows, "pva_percentile", talent)
     skill_matrix = np.column_stack([pts, creation, shooting, rim, reb, stl, blk, efficiency]) / 100.0
     redundancy, diversity = _pair_geometry(skill_matrix)
     role_counts: dict[str, int] = {}
@@ -178,6 +189,9 @@ def build_lineup_model_features(
         "talent_mean": float(np.mean(talent)),
         "talent_top_two": float(np.mean(np.sort(talent)[-2:])),
         "talent_floor": float(np.min(talent)),
+        "value_mean": float(np.mean(value)),
+        "value_top_two": float(np.mean(np.sort(value)[-2:])),
+        "value_floor": float(np.min(value)),
         "scoring_mean": float(np.mean(pts)),
         "scoring_peak": float(np.max(pts)),
         "efficiency_mean": float(np.mean(efficiency)),

@@ -1,5 +1,5 @@
 import random
-from typing import List, Dict, Any
+from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, HTTPException, Query, Request
 from pydantic import BaseModel
 import pandas as pd
@@ -39,6 +39,8 @@ class LineupOutlook(BaseModel):
     projected_win_pct: float
     projected_wins: int
     fit_delta_wins: float
+    talent_wins: Optional[float] = None
+    fit_breakdown_wins: Dict[str, float] = {}
 
 
 class StartGameResponse(BaseModel):
@@ -87,6 +89,7 @@ class EvaluateSwapResponse(BaseModel):
     new_outlook: LineupOutlook
     outlook_delta: Dict[str, float]
     breakdown: Dict[str, Any]
+    best_move: Optional[Dict[str, Any]] = None
 
 
 def _lineup_df(request: Request):
@@ -116,6 +119,10 @@ def _outlook(res: Dict[str, Any]) -> Dict[str, float]:
         "projected_win_pct": round(projected_win_pct, 3),
         "projected_wins": round(projected_win_pct * 82),
         "fit_delta_wins": round(float(res["fit_delta_win_pct"]) * 82, 1),
+        "talent_wins": round((projected_win_pct - float(res["fit_delta_win_pct"]) - 0.5) * 82, 1),
+        "fit_breakdown_wins": {
+            key: round(float(value) * 0.82, 2) for key, value in (res.get("synergy_breakdown") or {}).items()
+        },
     }
 
 
@@ -594,6 +601,7 @@ def evaluate_swap(body: EvaluateSwapRequest, request: Request):
     swap_roster_pids = list(roster_df["PLAYER_ID"].dropna().unique())
 
     max_projected_win_pct = float(original_res["projected_win_pct"])
+    best_pair = None
     for out_pid in original_player_ids:
         for in_pid in swap_roster_pids:
             if in_pid in original_player_ids:
@@ -618,6 +626,7 @@ def evaluate_swap(body: EvaluateSwapRequest, request: Request):
                 candidate_win_pct = float(cand_res["projected_win_pct"])
                 if candidate_win_pct > max_projected_win_pct:
                     max_projected_win_pct = candidate_win_pct
+                    best_pair = (out_pid, in_pid)
             except Exception:
                 continue
 
@@ -657,6 +666,20 @@ def evaluate_swap(body: EvaluateSwapRequest, request: Request):
     wrong_picks = [s for s in selected_traits if s not in true_traits]
     missed_opportunities = [t for t in (STRENGTHS + WEAKNESSES) if t in true_traits and t not in selected_traits]
 
+    best_move = None
+    if best_pair is not None:
+        best_out = player_season_df[(player_season_df["PLAYER_ID"] == best_pair[0]) & (player_season_df["SEASON"] == original_season)]
+        best_in = player_season_df[(player_season_df["PLAYER_ID"] == best_pair[1]) & (player_season_df["SEASON"] == swap_season)]
+        best_move = {
+            "player_out_id": int(best_pair[0]),
+            "player_out_name": str(best_out.iloc[0]["PLAYER_NAME"]) if not best_out.empty else "",
+            "player_in_id": int(best_pair[1]),
+            "player_in_name": str(best_in.iloc[0]["PLAYER_NAME"]) if not best_in.empty else "",
+            "projected_wins": round(max_projected_win_pct * 82),
+            "wins_gained": round(max_projected_win_delta * 82, 1),
+            "was_chosen": int(best_pair[0]) == int(player_out_id) and int(best_pair[1]) == int(player_in_id),
+        }
+
     return EvaluateSwapResponse(
         original_synergy=original_synergy,
         new_synergy=new_synergy,
@@ -694,5 +717,6 @@ def evaluate_swap(body: EvaluateSwapRequest, request: Request):
             "wrong": wrong_picks,
             "explanation": explanation,
             **swap_effects,
-        }
+        },
+        best_move=best_move,
     )

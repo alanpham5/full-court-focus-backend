@@ -1,11 +1,11 @@
 import json
-import re
+import threading
 
 from fastapi import APIRouter, HTTPException, Query, Request
-from rapidfuzz import fuzz
 
 from config import (
     PLAYER_METADATA_PATH,
+    PLAYER_PBP_FEATURES_PATH,
     PLAYER_PROFILES_PATH,
     PLAYER_SEASON_FEATURES_PATH,
 )
@@ -27,6 +27,18 @@ from analytics.player_profiles.archetypes import (
 from analytics.player_profiles.season_profiles import (
     build_season_bundle,
     normalize_season,
+)
+from analytics.player_search import rank_player_search
+from analytics.player_profiles.player_badges import player_badges
+from analytics.player_profiles.season_similarity import build_season_pool, similar_player_seasons
+from analytics.player_profiles.advanced_metrics import (
+    advanced_profile_fields,
+    build_advanced_index,
+)
+from analytics.player_profiles.winning_value import (
+    build_winning_value_index,
+    value_leaders,
+    winning_value_fields,
 )
 from analytics.skill_ratings import SKILL_AXES, compute_skill_ratings
 from analytics.player_profiles.features import height_to_inches
@@ -62,7 +74,8 @@ def search_players(
         with PLAYER_METADATA_PATH.open() as f:
             metadata = json.load(f)
 
-    ranked = _rank_player_search(q, metadata, limit)
+    ranked = rank_player_search(q, metadata, limit, _profiles(request))
+    active = _active_players(request)
     return [
         PlayerSearchSuggestion(
             player_id=int(pid),
@@ -70,9 +83,30 @@ def search_players(
             role=str(metadata[pid].get("role", "")),
             career_span=str(metadata[pid].get("career_span", "")),
             archetypes=list(metadata[pid].get("archetypes", [])),
+            current_season=active.get(int(pid)),
         )
         for pid, _score in ranked
     ]
+
+
+def _active_players(request: Request) -> dict[int, str]:
+    cached = getattr(request.app.state, "active_player_seasons", None)
+    if cached is not None:
+        return cached
+    frame = _season_features(request)
+    active: dict[int, str] = {}
+    if not frame.empty and "SEASON" in frame.columns:
+        latest = str(frame["SEASON"].astype(str).max())
+        ids = frame.loc[frame["SEASON"].astype(str) == latest, "PLAYER_ID"]
+        active = {int(pid): latest for pid in _numeric_ids(ids)}
+    request.app.state.active_player_seasons = active
+    return active
+
+
+def _numeric_ids(values):
+    import pandas as pd
+
+    return pd.to_numeric(values, errors="coerce").dropna().astype(int)
 
 
 @router.get("/archetypes/{archetype}", response_model=list[PlayerSearchSuggestion])
@@ -120,6 +154,8 @@ PLAYER_BOX_KEYS = (
 LEADER_BOX_SORT_PREFIX = "box_"
 LEADER_SORTABLE_KEYS = {
     "apfv",
+    "value",
+    "value_total",
     "height",
     "weight",
     *SKILL_AXES,
@@ -136,6 +172,11 @@ def _is_qualified(profile: dict) -> bool:
     return games * mpg_value >= LEADER_MIN_QUALIFYING_MINUTES
 
 
+@router.get("/value-leaders")
+def get_value_leaders(request: Request, season: str | None = None, limit: int = Query(8, ge=1, le=40)):
+    return value_leaders(_winning_value_index(request), season, limit)
+
+
 @router.get("/leaders", response_model=PlayerLeadersResponse)
 def get_player_leaders(
     request: Request,
@@ -143,7 +184,7 @@ def get_player_leaders(
     role: str | None = Query(None),
     page: int = Query(1, ge=1),
     page_size: int = Query(25, ge=1, le=100),
-    sort: str = Query("apfv"),
+    sort: str = Query("value"),
     order: str = Query("desc"),
 ):
     if season is not None:
@@ -157,13 +198,14 @@ def get_player_leaders(
     else:
         source = _profiles(request).values()
 
-    items = [_leader_item(p) for p in source if _is_qualified(p)]
+    value_index = _winning_value_index(request)
+    items = [_with_value(_leader_item(p), value_index, normalized if season is not None else None) for p in source if _is_qualified(p)]
     roles = sorted({i.role for i in items if i.role})
 
     if role:
         items = [i for i in items if i.role == role]
 
-    sort_key = sort if sort in LEADER_SORTABLE_KEYS else "apfv"
+    sort_key = sort if sort in LEADER_SORTABLE_KEYS else "value"
     descending = order != "asc"
     if sort_key in SKILL_AXES:
         def sort_value(item):
@@ -174,6 +216,10 @@ def get_player_leaders(
         def sort_value(item):
             metric = item.box_score.get(box_key)
             return metric.value if metric is not None else 0.0
+    elif sort_key in ("value", "value_total"):
+        def sort_value(item):
+            metric = getattr(item, sort_key)
+            return metric if metric is not None else float("-inf")
     elif sort_key == "height":
         def sort_value(item):
             return height_to_inches(item.height) if item.height else 0.0
@@ -206,6 +252,17 @@ def get_player_leaders(
         sort=sort_key,
         order="desc" if descending else "asc",
     )
+
+
+def _with_value(item: PlayerLeaderItem, index: dict, season: str | None) -> PlayerLeaderItem:
+    fields = winning_value_fields(index, item.player_id, season)
+    if not fields:
+        return item
+    item.value = fields["possession_value"]["per36"]
+    item.value_percentile = fields["possession_value"]["percentile"]
+    item.value_total = fields["possession_value"]["total"]
+    item.value_label = fields["possession_value"]["label"]
+    return item
 
 
 def _weight_value(weight) -> float:
@@ -348,8 +405,28 @@ def _profiles(request: Request) -> dict:
         return json.load(f)
 
 
+SIMILAR_PLAYERS_SHOWN = 4
+_season_pool_lock = threading.Lock()
+
+
+def season_pool(app):
+    pool = getattr(app.state, "season_similarity_pool", None)
+    if pool is not None:
+        return pool
+    with _season_pool_lock:
+        pool = getattr(app.state, "season_similarity_pool", None)
+        if pool is None:
+            pool = build_season_pool(_app_season_features(app))
+            app.state.season_similarity_pool = pool
+    return pool
+
+
 def _season_features(request: Request):
-    df = getattr(request.app.state, "player_season_features", None)
+    return _app_season_features(request.app)
+
+
+def _app_season_features(app):
+    df = getattr(app.state, "player_season_features", None)
     if df is not None:
         return df
     import pandas as pd
@@ -361,8 +438,41 @@ def _season_features(request: Request):
             df = pd.read_parquet(PLAYER_SEASON_FEATURES_PATH, engine="fastparquet")
         except Exception:
             df = pd.read_parquet(PLAYER_SEASON_FEATURES_PATH)
-    request.app.state.player_season_features = df
+    app.state.player_season_features = df
     return df
+
+
+def _winning_value_index(request: Request) -> dict:
+    index = getattr(request.app.state, "winning_value_index", None)
+    if index is None:
+        index = build_winning_value_index(_season_features(request))
+        request.app.state.winning_value_index = index
+    return index
+
+
+def _player_roles(request: Request) -> dict[int, str]:
+    metadata = getattr(request.app.state, "player_metadata", None)
+    if metadata is None and PLAYER_METADATA_PATH.exists():
+        with PLAYER_METADATA_PATH.open() as f:
+            metadata = json.load(f)
+    return {int(pid): entry.get("role") for pid, entry in (metadata or {}).items() if entry.get("role")}
+
+
+def _advanced_index(request: Request) -> dict:
+    index = getattr(request.app.state, "advanced_index", None)
+    if index is None:
+        import pandas as pd
+
+        pbp = pd.read_parquet(PLAYER_PBP_FEATURES_PATH) if PLAYER_PBP_FEATURES_PATH.exists() else pd.DataFrame(columns=["PLAYER_ID", "SEASON"])
+        index = build_advanced_index(_season_features(request), pbp, _player_roles(request))
+        request.app.state.advanced_index = index
+    return index
+
+
+def _advanced_fields(request: Request, player_id, season: str | None) -> dict:
+    role = _player_roles(request).get(int(player_id))
+    advanced = advanced_profile_fields(_advanced_index(request), player_id, season, role)
+    return {"advanced_profile": advanced, "badges": player_badges(advanced)}
 
 
 def _season_bundle(request: Request, season: str) -> dict:
@@ -412,12 +522,16 @@ def _season_profile_payload(player_id: int, season: str, request: Request) -> di
         {axis: _metric_pctile(payload["playstyle_metrics"].get(axis)) for axis in SKILL_AXES},
         payload.get("apfv"),
     )
+    payload.update(winning_value_fields(_winning_value_index(request), player_id, normalized))
+    payload.update(_advanced_fields(request, player_id, normalized))
+    payload["similar_players"] = similar_player_seasons(season_pool(request.app), player_id, normalized, SIMILAR_PLAYERS_SHOWN)
     return payload
 
 
 def _profile_response_payload(profile: dict, request: Request = None) -> dict:
     payload = dict(profile)
     payload["career_teams"] = _collapse_career_teams(payload.get("career_teams", []))
+    payload["similar_players"] = list(payload.get("similar_players") or [])[:SIMILAR_PLAYERS_SHOWN]
     payload["playstyle_metrics"] = _normalize_playstyle_metrics(payload.get("playstyle_metrics", {}))
     if "pfv" not in payload or payload["pfv"] is None:
         payload["pfv"] = calculate_pfv(remove_mpg_adjustment_from_metrics(payload["playstyle_metrics"]))
@@ -438,6 +552,9 @@ def _profile_response_payload(profile: dict, request: Request = None) -> dict:
         {axis: _metric_pctile(payload["playstyle_metrics"].get(axis)) for axis in SKILL_AXES},
         payload.get("apfv"),
     )
+    if request is not None:
+        payload.update(winning_value_fields(_winning_value_index(request), payload.get("player_id")))
+        payload.update(_advanced_fields(request, payload.get("player_id"), None))
     return payload
 
 
@@ -468,55 +585,6 @@ def _collapse_career_teams(career_teams: list) -> list[str]:
         if abbreviation and abbreviation not in out:
             out.append(abbreviation)
     return out
-
-
-def _rank_player_search(query: str, metadata: dict, limit: int) -> list[tuple[str, float]]:
-    needle = _normalize_name(query)
-    if not needle:
-        return []
-
-    ranked = []
-    for pid, item in metadata.items():
-        name = str(item.get("player_name", ""))
-        haystack = _normalize_name(name)
-        if not haystack:
-            continue
-        score = _player_search_score(needle, haystack)
-        if score >= 35:
-            ranked.append((str(pid), score))
-
-    ranked.sort(
-        key=lambda match: (
-            -match[1],
-            str(metadata[match[0]].get("player_name", "")).lower(),
-            int(match[0]),
-        )
-    )
-    return ranked[:limit]
-
-
-def _player_search_score(needle: str, haystack: str) -> float:
-    if needle == haystack:
-        return 120.0
-
-    tokens = haystack.split()
-    if needle in tokens:
-        return 115.0
-    if any(token.startswith(needle) for token in tokens):
-        return 110.0
-    if haystack.startswith(needle):
-        return 105.0
-    if needle in haystack:
-        return 100.0
-
-    token_prefix = max((fuzz.ratio(needle, token) for token in tokens), default=0.0)
-    full_name = fuzz.ratio(needle, haystack)
-    token_set = fuzz.token_set_ratio(needle, haystack)
-    return max(full_name, token_set, token_prefix * 0.95)
-
-
-def _normalize_name(value: str) -> str:
-    return re.sub(r"[^a-z0-9]+", " ", value.lower()).strip()
 
 
 def _fetch_and_populate_missing_bio(player_id: int, profile: dict):

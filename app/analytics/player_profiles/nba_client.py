@@ -112,3 +112,5 @@ class NbaStatsClient:
             params,
         )
 
+    def fetch(self, name: str, factory: Callable[[], Any], params: dict[str, Any]) -> EndpointResult:
+        return self._call(name, factory, params)

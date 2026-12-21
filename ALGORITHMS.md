@@ -6,6 +6,7 @@ This document specifies the four core quantitative systems in the backend:
 2. **NBA-to-NBA similarity** — the `similar_players` lists in `player_profiles.json`.
 3. **Prospect-to-NBA similarity** — the `similar_nba_players` comps attached to draft prospects.
 4. **Lineup synergy** — the synergy score, style vector, and historical-lineup matching for custom five-man units.
+5. **Possession Value Added** — a possession-ledger winning proxy with scoring split by shot type and play type (§5), plus the PBP-backed advanced profile (§6).
 
 Sources of truth: `app/analytics/player_profiles/archetypes.py`, `app/analytics/player_profiles/similarity.py`, `app/pipelines/prospects_pipeline.py`, `app/analytics/lineup_synergy.py`, and the tuner `app/scratch/tune_points.py`.
 
@@ -146,6 +147,12 @@ $$w = (1.0,\, 1.9,\, 1.7,\, 1.6,\, 1.2,\, 0.5,\, 1.9,\, 1.1,\, 0.7,\, 0.6,\, 2.1
 
 $$d_{\text{play}}(i,j) = \lVert w \odot (x_i - x_j) \rVert_2, \qquad
 A_{\text{play}} = \exp\!\left(-\frac{d_{\text{play}}}{\beta}\right), \quad \beta = 2.2.$$
+
+**Shot profile (added 2026-12-21).** Five play-by-play shot-profile features join the twelve, each at weight 1.0 in the same percentile space: rim rate, mid-range rate, short mid-range rate (all share of field-goal attempts, weighted by attempts), unassisted share of makes and fast-break share of points (weighted by makes). They exist for every season since 1996-97 and are attached from `player_pbp_features.parquet` when the index is built. Test: each player's career is split into even and odd seasons (1251 players with ≥ 800-minute seasons in both halves), and the even half is matched against all odd halves. With the twelve box features the player's own other half is the nearest match 59% of the time (top five: 78%); adding the shot profile raises this to 71% (86%). Corner-three share added nothing and was left out. Season comparisons (`?season=`) pick this up live, and the career lists in `player_profiles.json` were rebuilt with it (only `similar_players` was rewritten). Seventeen features spread distances further apart, so the display normalizer dropped from 1.45 to 1.22 to keep scores on the old scale (median top match 43, was 42). This changes no ranking.
+
+### 2.1b Season comparisons across every season (added 2026-12-21)
+
+`?season=` views compare that player-season against every rotation player-season since 1996-97 (`analytics/player_profiles/season_similarity.py`), not just the same season. Rotation means at least 1000 minutes, scaled down for a season in progress. All 7,800 qualifying rows go in one pool. Each feature is the within-season percentile, the shot profile is that season's, and caliber is ranked within the season, so a 1999 season and a 2024 season are compared by where each stood in its own league. The affinities, weights and era reward are the same as above. Each comparison player appears once, at their closest season, and the payload carries that `season`. The pool takes about 11 seconds to build; it is warmed in a background thread at startup, and each query takes about 2 ms. Because a larger pool contains closer matches, its display normalizer is 1.5, which puts the median top match near 40 with about 1% at the 78 ceiling. Profiles show 4 comparisons, both career and season.
 
 ### 2.2 Size affinity
 
@@ -415,6 +422,19 @@ $$S_{\text{move}} = 50 \cdot \operatorname{clip}\left(\frac{\Delta W_{\text{sele
 
 The final Manager IQ score adds the 50-point lineup-read grade to the 50-point roster-move grade. Lineup index, player quality, and fit explain why the outlook changed but do not create separate scoring systems.
 
+### 4.4b Talent from possession value (added 2026-12-21)
+
+The lineup model's quality block gains `value_mean`, `value_top_two` and `value_floor`: the five starters' season PVA percentiles (§5), falling back to the box-score talent composite for prospects. Retrained on the same 892 starting units with the same cross-validation:
+
+| Model | RMSE (win%) | MAE (win%) | Quality-only RMSE | Tail AUC |
+|---|---|---|---|---|
+| Box-score talent only (retrained on today's data) | 0.1065 | 0.0852 | 0.1093 | 0.910 |
+| **+ PVA talent** | **0.1015** | **0.0809** | 0.1032 | **0.926** |
+
+Mean error falls from about 7.0 to 6.6 wins. The player rows are enriched with `pva_percentile` at startup (`with_value_percentile`), and `scripts/build_lineup_synergy_scores.py` regenerates the stored scores locally. Train with the server's Python: scikit-learn 1.9 in `app/.venv` breaks the tree export in `_fit_gradient_boosting`.
+
+**Lineup IQ.** `/game/evaluate-swap` outlooks now carry `talent_wins` (projected − fit − 41) and `fit_breakdown_wins`, and the response adds `best_move`: the highest-projecting swap from the same roster, found by the search that already scores the roster move.
+
 ### 4.5 Similar historical lineups
 
 Every historical starting lineup $(T, s)$ is scored against the custom unit as a blend of four affinities.
@@ -448,3 +468,170 @@ S = S_{\text{base}} + t\,(A_{\text{player}} - S_{\text{base}}),$$
 and lineups sharing $e \ge 2$ actual players receive an additive bonus of $0.045\,(e - 1)$, capped at $1.0$. The displayed percentage is $100\,S$.
 
 **Selection.** The final list of eight is chosen by a staged heuristic: first lineups with $e \ge 4$ and score $\ge 78$, then $e \ge 3$ and score $\ge 64$ (roster continuity), then the best candidate $\ge 58$ from each decade not yet represented, then greedy fill maximizing score minus diversity penalties ($-5$ per already-selected lineup from the same franchise, $-3$ per same decade, $-4$ if it shares four starters with an already-selected lineup, $+6$ if $e \ge 3$). The result is sorted by score descending.
+
+---
+
+## 5. Possession Value Added (PVA)
+
+Built in `analytics/player_profiles/winning_value.py`, served on `GET /players/{id}` (career) and `GET /players/{id}?season=` as `possession_value`, `value_map` and `impact_timeline`; `GET /players/value-leaders` and the `value`/`value_total` columns of `GET /players/leaders` read the same index. Computed lazily from `player_season_features.parquet` plus `player_pbp_features.parquet` and cached in `app.state.winning_value_index`. PVA does not feed PFV/APFV or similarity; its season percentile is a talent input to the lineup model (§4).
+
+### 5.1 PVA — the possession ledger
+
+The design goal is the property OBP has in baseball and Corsi in hockey: a simple count whose team total *is* (approximately) the thing that wins. A basketball game is a sequence of possessions, so every box event is booked in points against the league-average value of a possession, $\lambda$ (league points per possession that season: $\sum\text{PTS} / \sum(\text{FGA} + 0.44\,\text{FTA} + \text{TOV} - \text{OREB})$, about 1.04–1.12):
+
+$$\begin{aligned}
+\text{scoring} &= \text{PTS} - \lambda_u\,(\text{FGA} + 0.44\,\text{FTA}), \qquad \lambda_u = \lambda - 0.012\,(u - \bar u)\\
+\text{playmaking} &= 0.75\,\lambda\,\text{AST}\\
+\text{ball security} &= -\lambda\,\text{TOV}\\
+\text{rebounding} &= \lambda\,(0.5\,\text{OREB} + 0.25\,\text{DREB})\\
+\text{defense} &= \lambda\,(\text{STL} + \text{BLK} - 0.5\,\text{PF})
+\end{aligned}$$
+
+$$\text{PVA}_{36} = \frac{36}{\text{MIN}}\sum \text{components} + \text{play-by-play terms (§5.1b)}.$$
+
+A player who used every possession for an above-break-even score and ended every opponent possession would make their team's ledger strictly positive: maxed out, it is a guaranteed win, just as a lineup of 1.000-OBP hitters never makes an out. Credit scales with how much the player alone decided the possession: steals and blocks flip a possession outright (1), assists share the make with the shooter (¾), offensive rebounds are won about a quarter of the time by default (½), defensive rebounds about three quarters of the time (¼), and fouls hand over free throws (−½).
+
+**Usage relief.** $u$ is possessions used per 36 ($\text{FGA} + 0.44\,\text{FTA} + \text{TOV}$) and $\bar u$ the season mean for rotation players (≥ 1000 minutes). Each extra possession used per 36 lowers the break-even efficiency by 0.012 points, the usage-efficiency trade-off: without it, low-usage rim-runners (efficient on few, easy shots) out-rank high-usage creators.
+
+For a season still in progress the 1000-minute rotation bar scales with how far the season has gone: it is 1000 × min(1, season minutes leader / 2000). Completed seasons all have a leader above 2000 minutes, so they are unaffected; an in-progress season ranks players against its own regulars instead of against an empty pool.
+
+**Display percentile.** Per season, PVA is stabilized toward the rotation mean with a 500-minute prior, $(\text{MIN}\cdot\text{PVA} + 500\,\overline{\text{PVA}})/(\text{MIN} + 500)$, and ranked against rotation players. Career PVA is the minutes-weighted mean of season PVA, ranked against players with ≥ 3000 career minutes (same prior).
+
+**Validation** (1996-97 to 2025-26, 892 team-seasons). For each team-season, each player's *previous*-season value (shrunk to the 20th-percentile replacement level with a 600-minute prior; rookies at replacement) is weighted by their current minutes, and the resulting roster score is correlated with the team's actual net rating:
+
+| Metric | Predicts next-season net rating (r) | Same-season r | Year-to-year r |
+|---|---|---|---|
+| **PVA** | **0.729** | 0.803 | 0.83 |
+| Game Score / 36 | 0.698 | 0.743 | 0.86 |
+| APFV (§1.2) | 0.684 | 0.635 | 0.74 |
+| Points / 36 | 0.584 | 0.511 | 0.87 |
+| Minutes per game | 0.605 | 0.227 | 0.73 |
+
+PVA beats Game Score on both halves of an even/odd-season split (0.713 / 0.744 vs 0.681 / 0.713). The ledger weights sit on a flat optimum: every combination of quarter-step weights near these predicts at 0.71–0.73, so the round values were chosen for interpretability. As with any box metric, off-ball and help defense are invisible.
+
+**PBP head-to-head** (2008-09 to 2015-16, the window where every measure exists; 240 team-seasons, same lagged test):
+
+| Measure | Predicts next-season net rating (r) | Year-to-year r |
+|---|---|---|
+| **PVA** | **0.740** | 0.84 |
+| PIE (NBA.com) | 0.737 | 0.82 |
+| On-court net rating | 0.687 | 0.53 |
+| On/off net rating | 0.573 | 0.38 |
+| PVA + 0.3 · on/off | 0.753 | 0.81 |
+
+PVA ties PIE and beats both plus-minus measures, which are too noisy year to year to rank players on. Blending in on/off adds at most +0.013 r, costs reliability, and only exists from 2007-08, so PVA stays box-based.
+
+### 5.1b Play-by-play terms (added 2026-12-21)
+
+Where the data exists, five terms are added to the ledger. Each is centred on that season's rotation-player mean, so a player with no tracking data (anyone before 2013-14) is booked as average rather than penalized, and percentiles stay comparable across eras.
+
+| Term | Component | Ledger value | Data from |
+|---|---|---|---|
+| Rim protection | defense | points saved at the rim: 2 × shots contested within 6 ft × (expected FG% − allowed FG%) | 2013-14 |
+| Deflections | defense | ½ λ per deflection that was not a steal | 2016-17 (partial 2015-16) |
+| Charges drawn | defense | 1 λ per charge (a forced turnover) | 2016-17 |
+| Hockey assists | playmaking | ¼ λ per secondary assist | 2013-14 |
+| On-court impact | impact (new component) | ¼ × 0.75 × on/off net rating per 100, shrunk with a 1500-minute prior | 2008-09 |
+
+0.75 converts a per-100-possession margin to roughly per 36 minutes. On/off is too noisy to rank players on (year-to-year r 0.37 raw), but shrunk and at quarter weight it adds information the box score misses (help defense, spacing, screening) while the total still repeats at 0.81–0.83 year to year. Each term was tested one at a time, then jointly, on the lagged team test below. Rejected: loose balls (year-to-year r 0.18–0.29), box outs (overlaps rebounding, 0.55), contested shots and screen-assist points (no added prediction, t < 1.3), assist points created, potential assists, unassisted makes and pull-up shot-making (t < 1.9).
+
+**Validation of the upgrade.** Same lagged test, but each team's roster score is centred within its season before correlating. Centring matters: PVA's league-wide level drifts with league efficiency while shares such as PIE do not, so an uncentred pooled test penalizes PVA for the era rather than for its ranking.
+
+| Team seasons | Teams | PVA before | **PVA now** | PIE | Year-to-year r (before → now) |
+|---|---|---|---|---|---|
+| 1997-98 on | 863 | 0.708 | **0.720** | 0.707 | 0.83 → 0.81 |
+| 2009-10 on (on/off era) | 510 | 0.715 | **0.740** | 0.705 | 0.84 → 0.82 |
+| 2014-15 on (tracking era) | 360 | 0.704 | **0.737** | 0.693 | 0.85 → 0.82 |
+| 2017-18 on (hustle era) | 270 | 0.686 | **0.721** | 0.683 | 0.85 → 0.83 |
+
+The new and old versions correlate at 0.97 for rotation players since 2017-18, so rankings move at the margins: mostly rim protectors up and players with poor on/off down. A regression of team net rating on the six lagged components gives roughly equal coefficients (rebounding lowest, turnovers highest), and fitting them freely improves r by only 0.005–0.012, so the round ledger weights stay. The payload adds `details` (the five terms, in points per 36) and `tracked`.
+
+### 5.2 Scoring by shot type and play type (replaces value sources)
+
+Value sources, an inverse-Herfindahl count of how evenly the four gain components split (1 to 4), was retired on 2026-12-21: a "3.1 of 4" reads as arbitrary, and the shares it was built on ignored the negative components, so "scoring is 72%" was not 72% of the total. In its place the payload explains the scoring component itself.
+
+**Shot type** (`possession_value.shots`, every season since 1996-97). Scoring is $\text{PTS} - b\,(\text{FGA} + 0.44\,\text{FTA})$ with the usage-adjusted break-even $b$ from §5. It splits exactly into four parts, each points made minus $b$ times the possessions spent:
+
+| Key | Points | Possessions |
+|---|---|---|
+| `rim` | $2 \cdot$ restricted-area makes | restricted-area attempts |
+| `midrange` | $2 \cdot$ other made twos | other two-point attempts (paint non-RA and mid-range) |
+| `three` | $3 \cdot$ 3PM | 3PA |
+| `free_throw` | FTM | $0.44\,$FTA |
+
+Each row carries `points`, `made` and `attempts` per 36. Restricted-area makes and attempts come from `player_pbp_features.parquet` (`rim_fgm`, `rim_fga`); without them the twos are one `twos` row. Careers are minute-weighted averages of the season values.
+
+**Play type** (`possession_value.play_types`, 2015-16 on). From Synergy play-type possessions and points per possession (`pt_poss_*`, `pt_ppp_*`): each type's `share` of the player's finished plays, plays `per36`, `ppp`, and `league_ppp`, the possession-weighted league average for that play type and season. Types under 4% of a player's plays are dropped, and at most six are listed. Careers sum possessions and points across seasons, with the league figure weighted by the player's own possessions.
+
+**Skill ranks** (`possession_value.skill_ranks`). Scoring, playmaking, rebounding and defense are ranked separately, each as a percentile of its per-36 component within the season's rotation pool (careers: the ≥ 3000-minute pool), after stabilizing toward the pool mean with a 500-minute prior. The four skills share one unit, so none is weighted above another; the page headline names every skill in the top 25% ("Top 1% in playmaking and scoring, top 4% in rebounding") instead of a count out of four. Turnovers and on-court impact stay unranked rows.
+
+**Display.** Shot types are drawn on a half court with each zone shaded by its points above average (orange above, red below); play types are listed most to least by share, sized by share, with a points-per-play chip against the league.
+
+**Other payload changes.** `possession_value.total` is generated points over the season (per-36 × minutes ÷ 36; career: summed over seasons), shown as the hero's season or career total and as the `value_total` leaders column. `possession_value.label` names the two largest positive sources in points ("+7.4 from playmaking, +7.4 from scoring"). `value_map` lists up to 320 rotation players (or the ≥ 3000-minute career pool) with `value` (PVA per 36) and the four skill components `scoring`, `playmaking`, `rebounding`, `defense`, which draw the league dot strips. `impact_timeline` points carry `pva_total` instead of value sources.
+
+**Prospects** (`scoring_by_shot` on `GET /draft/{id}`). College box scores have no shot zones, so prospects get `twos`, `three` and `free_throw` per 36 against $b$ = total points ÷ (FGA + 0.44 FTA) over every prospect since 2007 (about 1.17), each with a percentile in that pool.
+
+## 6. Advanced profile (play-by-play era)
+
+Built in `analytics/player_profiles/advanced_metrics.py` from `player_pbp_features.parquet` (`scripts/scrape_pbp_features.py` → `scripts/build_pbp_features.py`) and served as `advanced_profile`. Sources are stats.nba.com endpoints derived from play-by-play and tracking: LeagueDashPlayerStats (Scoring, Advanced) and shot zones since 1996-97, on/off from 2007-08, tracking (drives, passing, catch-and-shoot, pull-ups, touches, rim defense) from 2013-14, and hustle and Synergy play types from 2015-16.
+
+Each candidate metric had to pass four tests before shipping: **explainable** (one sentence), **valuable** (says something about the player, not just volume), **reliable** (year-to-year r with ≥ 1000 minutes in both seasons, plus a fitted stabilization constant $k$ such that $r(m) = m/(m+k)$), and **advanced** (beyond counting stats). Shipped values are blended toward the season pool mean, $(m x + k\bar x)/(m + k)$, ranked within the season's rotation pool and within the player's role, and drawn as an "early read" until $m/(m+k) \ge 0.5$. Failures included unassisted 3PM share (r 0.37), corner-three share (0.46), rim FG% (0.54) and raw 3P% (0.55).
+
+Added 2026-12-21, using the same tests (year-to-year r for players with 1000+ minutes in consecutive seasons; $k = \bar m (1 - r)/r$):
+
+| Metric | Year-to-year r | k (minutes) | From |
+|---|---|---|---|
+| Threes per 100 possessions | 0.91 | 190 | 1996-97 |
+| Hockey assists per 36 | 0.79 | 500 | 2013-14 |
+| Points saved at the rim per 36 | 0.69 | 860 | 2013-14 |
+| Deflections per 36 | 0.70 | 810 | 2015-16 |
+| Charges per 36 | 0.64 | 1040 | 2016-17 |
+
+### 6.1 Badges
+
+Built in `analytics/player_profiles/player_badges.py` from the advanced profile and served as `badges` on `GET /players/{id}` (career pool) and `?season=` (that season's rotation pool). A badge is earned when a player's stabilized metric is in the top 10% of the pool and at least half reliable ($m/(m+k) \ge 0.5$); it is *elite* in the top 3%. Each badge reports the number behind it and the rank, never just a label.
+
+| Badge | Metric | Extra condition |
+|---|---|---|
+| Floor spacer | Threes per 100 | |
+| Efficient scorer | Shooting vs league | Usage in the top 60% |
+| Shot creator | Self-created makes (top 15%) | Usage in the top 25% |
+| Rim attacker | Shots at the rim | |
+| Gets to the line | Free throw rate | |
+| Table setter | Assist rate | |
+| Connector | Hockey assists per 36 | |
+| Sure-handed | Turnover rate (lowest 15%) | Usage in the top 40% |
+| Rim protector | Points saved at the rim | |
+| Shot blocker | Blocks per 100 | |
+| Pickpocket | Steals per 100 | |
+| Disruptor | Deflections per 36 | |
+| Takes charges | Charges per 36 | |
+| Glass cleaner | Defensive rebound rate | |
+| Offensive rebounder | Offensive rebound rate | |
+
+The usage conditions stop low-volume role players from earning scoring or ball-security badges on a handful of easy possessions.
+
+### 6.2 Draft board outcomes
+
+For past drafts, `GET /draft/prospects?year=` and `GET /draft/{id}` add `nba_player_id`, `nba_value_percentile` (career PVA percentile, §5) and `nba_minutes`, matched by accent- and suffix-insensitive name among NBA players whose first season falls between the year before the draft and three years after it. Ambiguous names are left unmatched.
+
+## 7. Team report: quality and style
+
+`GET /team/{team_id}/{season}/report` (`app/analytics/team_report.py`) separates how good a team was from how it played. It is built once from `teams_historical.parquet`, `team_factors.parquet` (NBA four factors for the team and its opponents, built by `scripts/build_team_factors.py` from the scraper's `team_four_factors` job) and the player PVA columns.
+
+**Quality.** Net rating, plus offense and defense measured against that season's league average and ranked within the season. Expected wins come from a linear fit of win% on net rating over every team with at least 70 games (≈ 0.0304 win% per point of net rating). The all-time percentile ranks net rating against every complete team-season since 1996-97.
+
+**Where the margin came from.** Least-squares fits of offense (and defense) versus league average on the four factors, each centred on that season's league mean:
+
+| Side | eFG% | TOV% | OREB% | FT rate | R² |
+|---|---|---|---|---|---|
+| Offense | 151.6 | −133.9 | 57.9 | 17.1 | .95 |
+| Defense (opponent's) | 149.2 | −123.8 | 58.7 | 18.8 | .98 |
+
+Each factor's contribution is coefficient × (team value − league value), in points per 100 possessions. Whatever the four terms miss is reported as "everything else".
+
+**Who drove it.** Each player's PVA per 36 minus the season's minute-weighted average PVA per 36, times minutes / 36, gives value above an average player in the same minutes. Summed by team and divided by games, it tracks the team's per-game scoring margin at r = .81. The fitted slope (≈ 0.70) rescales every player so the roster total is in real points per game. Players are matched to teams through each season's team abbreviations, so a traded player appears once, with his whole season, on his last team.
+
+**Style.** Six traits (pace, three-point rate, paint points, assisted share, free-throw rate, offensive rebound rate), each in real units, with the league average and a rank among that season's teams. Ranking within the season keeps eras comparable: a fast team in 2001 and a fast team in 2024 both read as fast.
+
+**Lineups.** `/lineup/synergy` players now carry `value_per36`, `value_percentile`, `value_components` and `value_label` from the PVA index. A prospect is valued through his NBA counterpart. The page splits the projection into average team (41 wins) + talent + fit, with talent = projected wins − fit wins − 41.

@@ -14,8 +14,9 @@ import time
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from analytics.lineup_synergy import calculate_lineup_synergy              
-from parquet_io import read_teams_parquet              
+from analytics.lineup_synergy import calculate_lineup_synergy
+from analytics.player_profiles.winning_value import with_value_percentile
+from parquet_io import read_teams_parquet
 
 STATIC = os.path.join(os.path.dirname(__file__), "..", "data", "static")
 OUT_PATH = os.path.join(STATIC, "lineup_synergy_scores.json")
@@ -28,7 +29,7 @@ def main():
     pp = json.load(open(os.path.join(STATIC, "player_profiles.json")))
     baselines_path = os.path.join(STATIC, "season_lineup_baselines.json")
     sb = json.load(open(baselines_path)) if os.path.exists(baselines_path) else {}
-    psf = read_teams_parquet(os.path.join(STATIC, "player_season_features.parquet"))
+    psf = with_value_percentile(read_teams_parquet(os.path.join(STATIC, "player_season_features.parquet")))
     teams_df = read_teams_parquet(os.path.join(STATIC, "teams_historical.parquet"))
 
     scores = {}

@@ -317,12 +317,21 @@ async def lifespan(app: FastAPI):
         prospect_lineup_df = read_teams_parquet(PROSPECT_LINEUP_FEATURES_PATH)
 
     app.state.prospect_lineup_features_df = prospect_lineup_df
+    from analytics.player_profiles.winning_value import with_value_percentile
+
+    app.state.player_season_features_df = with_value_percentile(app.state.player_season_features_df)
     app.state.lineup_features_df = combine_lineup_features(
         app.state.player_season_features_df, prospect_lineup_df
     )
     app.state.prospect_lineup_index = prospect_lineup_index(prospect_lineup_df)
     if prospect_lineup_df is not None:
         print(f"  ✓ Prospect lineup features ({len(prospect_lineup_df)} rows)")
+
+    import threading
+
+    from routers.players import season_pool
+
+    threading.Thread(target=season_pool, args=(app,), daemon=True).start()
 
     yield
 

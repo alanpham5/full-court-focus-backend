@@ -18,6 +18,7 @@ from analytics.lineup_model import (
     train_lineup_model,
 )
 from analytics.lineup_synergy import assign_player_roles_absolute
+from analytics.player_profiles.winning_value import with_value_percentile
 from analytics.season_baselines import (
     build_all_season_baselines,
     compute_lineup_metrics,
@@ -61,7 +62,7 @@ def load_inputs():
     starting_lineups = json.loads((STATIC / "starting_lineups.json").read_text())
     team_profiles = json.loads((STATIC / "team_profiles.json").read_text())
     team_metadata = json.loads((STATIC / "team_metadata.json").read_text())
-    player_seasons = load_player_seasons()
+    player_seasons = with_value_percentile(load_player_seasons())
     teams = read_teams_parquet(STATIC / "teams_historical.parquet")
     baselines = load_season_baselines()
     return starting_lineups, team_profiles, team_metadata, player_seasons, teams, baselines

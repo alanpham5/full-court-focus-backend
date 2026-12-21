@@ -131,6 +131,16 @@ FEATURE_CLIP = {
 ROOKIE_MIN_MINUTES = 300.0
 
 
+DEFAULT_WEIGHT = 215.0
+
+
+def _weight_pounds(value) -> float:
+    try:
+        return float(value) or DEFAULT_WEIGHT
+    except (TypeError, ValueError):
+        return DEFAULT_WEIGHT
+
+
 def _college_features(prospect: dict) -> dict:
     raw = prospect.get("raw_stats", {}) or {}
     apg = float(raw.get("apg", 0.0) or 0.0)
@@ -139,7 +149,7 @@ def _college_features(prospect: dict) -> dict:
     feats["ast_pct_college"] = (apg / fgm) if fgm > 0 else 0.0
     feats["fg3_pct_college"] = float(raw.get("fg3_pct", 0.0) or 0.0)
     feats["height_in"] = _height_inches(prospect.get("height"))
-    feats["weight"] = float(prospect.get("weight", 0.0) or 0.0) or 215.0
+    feats["weight"] = _weight_pounds(prospect.get("weight"))
     for key, (low, high) in FEATURE_CLIP.items():
         feats[key] = min(high, max(low, feats[key]))
     return feats
@@ -330,7 +340,7 @@ def _assemble_row(
         "POSITION_GROUP": ROLE_TO_POSITION_GROUP.get(str(prospect.get("role", "")), "W"),
         "POSITION": str(prospect.get("role", "")),
         "HEIGHT": str(prospect.get("height", "") or ""),
-        "WEIGHT": float(prospect.get("weight", 0.0) or 0.0) or 215.0,
+        "WEIGHT": _weight_pounds(prospect.get("weight")),
         "DRAFT_YEAR": year,
         "DRAFT_NUMBER": int(prospect.get("pick") or 0),
     })

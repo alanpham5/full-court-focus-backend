@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import warnings
+from functools import lru_cache
 from typing import Any
 
 import numpy as np
@@ -9,6 +10,7 @@ from sklearn.decomposition import PCA
 from sklearn.neighbors import NearestNeighbors
 
 from analytics.similarity_scoring import similarity_pct
+from config import PLAYER_PBP_FEATURES_PATH
 
 
 def _nba_nba_display_score(composite: float) -> float:
@@ -55,6 +57,15 @@ NBA_NBA_PLAYSTYLE_WEIGHTS = np.array([
     0.6,
 ])
 
+SHOT_PROFILE_FEATURES = [
+    "rim_rate",
+    "midrange_rate",
+    "short_mid_rate",
+    "unassisted_fgm_pct",
+    "fastbreak_pts_pct",
+]
+SHOT_PROFILE_WEIGHT = 1.0
+
 NBA_NBA_PLAYSTYLE_BANDWIDTH = 2.2
 NBA_NBA_ARCHETYPE_BONUS_PER_OVERLAP = 0.18
 NBA_NBA_SIZE_SIGMA = 12.0
@@ -64,7 +75,7 @@ NBA_NBA_ERA_REWARD = 0.10
 NBA_NBA_ERA_TIMESCALE = 14.0
 
 NBA_NBA_DISPLAY_CEILING = 78.0
-NBA_NBA_DISPLAY_NORMALIZER = 1.45
+NBA_NBA_DISPLAY_NORMALIZER = 1.22
 NBA_NBA_DISPLAY_GAMMA = 2.0
 
 
@@ -74,13 +85,47 @@ def _percentile_matrix(career_df: pd.DataFrame, features: list[str]) -> np.ndarr
         pct_col = f"{f}_global_pctile"
         if pct_col in career_df.columns:
             cols.append(career_df[pct_col].to_numpy(dtype=float) / 100.0)
-        elif f in career_df.columns:
-            vals = career_df[f].to_numpy(dtype=float)
-            order = np.argsort(np.argsort(vals))
-            cols.append((order + 1) / max(len(vals), 1))
+        elif f in career_df.columns and career_df[f].notna().any():
+            vals = pd.to_numeric(career_df[f], errors="coerce")
+            cols.append(vals.rank(pct=True).fillna(0.5).to_numpy(dtype=float))
         else:
             cols.append(np.full(len(career_df), 0.5))
     return np.column_stack(cols)
+
+
+@lru_cache(maxsize=1)
+def _stored_shot_profiles() -> pd.DataFrame:
+    columns = ["PLAYER_ID", "SEASON", "zone_fga", "scoring_fgm", *SHOT_PROFILE_FEATURES]
+    if not PLAYER_PBP_FEATURES_PATH.exists():
+        return pd.DataFrame(columns=columns)
+    pbp = pd.read_parquet(PLAYER_PBP_FEATURES_PATH)
+    return pbp[[c for c in columns if c in pbp.columns]].copy()
+
+
+def _weighted_profile(group: pd.DataFrame) -> pd.Series:
+    out = {}
+    for feature in SHOT_PROFILE_FEATURES:
+        weight_column = "scoring_fgm" if feature in ("unassisted_fgm_pct", "fastbreak_pts_pct") else "zone_fga"
+        values = pd.to_numeric(group[feature], errors="coerce")
+        weights = pd.to_numeric(group[weight_column], errors="coerce").fillna(0.0).where(values.notna(), 0.0)
+        out[feature] = float((values.fillna(0.0) * weights).sum() / weights.sum()) if weights.sum() > 0 else np.nan
+    return pd.Series(out)
+
+
+def attach_shot_profile(frame: pd.DataFrame, season: str | None = None) -> pd.DataFrame:
+    if all(feature in frame.columns for feature in SHOT_PROFILE_FEATURES):
+        return frame
+    shots = _stored_shot_profiles()
+    if shots.empty or "player_id" not in frame.columns:
+        return frame
+    if season is not None:
+        shots = shots[shots["SEASON"].astype(str) == str(season)]
+    profiles = shots.groupby("PLAYER_ID").apply(_weighted_profile, include_groups=False)
+    ids = pd.to_numeric(frame["player_id"], errors="coerce")
+    attached = frame.drop(columns=[c for c in SHOT_PROFILE_FEATURES if c in frame.columns]).copy()
+    for feature in SHOT_PROFILE_FEATURES:
+        attached[feature] = ids.map(profiles[feature]).to_numpy() if feature in profiles else np.nan
+    return attached
 
 
 def _height_inches_array(career_df: pd.DataFrame) -> np.ndarray:
@@ -172,8 +217,10 @@ def build_similarity_index(
     if n < 2:
         return {str(int(pid)): [] for pid in player_ids}
 
-    P = _percentile_matrix(career, NBA_NBA_PLAYSTYLE_FEATURES)
-    P = P * NBA_NBA_PLAYSTYLE_WEIGHTS
+    season = str(career["SEASON"].iloc[0]) if "SEASON" in career.columns and career["SEASON"].nunique() == 1 else None
+    career = attach_shot_profile(career, season)
+    P = _percentile_matrix(career, NBA_NBA_PLAYSTYLE_FEATURES + SHOT_PROFILE_FEATURES)
+    P = P * np.concatenate([NBA_NBA_PLAYSTYLE_WEIGHTS, np.full(len(SHOT_PROFILE_FEATURES), SHOT_PROFILE_WEIGHT)])
 
     heights = _height_inches_array(career)
     weights = _weight_lbs_array(career)

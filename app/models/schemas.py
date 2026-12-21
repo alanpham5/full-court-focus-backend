@@ -132,12 +132,123 @@ class PlayerPlaystyleMetrics(BaseModel):
     mpg: PlayerMetricValue
 
 
+class PossessionValueComponents(BaseModel):
+    scoring: float
+    playmaking: float
+    ball_security: float
+    rebounding: float
+    defense: float
+    impact: float = 0.0
+
+
+class PossessionValueDetails(BaseModel):
+    rim_protection: float = 0.0
+    deflections: float = 0.0
+    charges: float = 0.0
+    hockey_assists: float = 0.0
+    on_off: float = 0.0
+
+
+class ShotTypeValue(BaseModel):
+    key: str
+    points: float
+    made: float
+    attempts: float
+
+
+class PlayTypeValue(BaseModel):
+    key: str
+    label: str
+    share: float
+    per36: float
+    ppp: float
+    league_ppp: float
+
+
+class PossessionValue(BaseModel):
+    per36: float
+    percentile: float
+    total: float = 0.0
+    components: PossessionValueComponents
+    details: PossessionValueDetails = PossessionValueDetails()
+    tracked: bool = False
+    shots: list[ShotTypeValue] = []
+    play_types: list[PlayTypeValue] = []
+    label: str = ""
+    skill_ranks: dict[str, float] = {}
+
+
+class ValueMapPoint(BaseModel):
+    id: int
+    name: str
+    value: float
+    scoring: float
+    playmaking: float = 0.0
+    rebounding: float = 0.0
+    defense: float = 0.0
+
+
+class ImpactTimelinePoint(BaseModel):
+    season: str
+    team: str
+    minutes: int
+    pva_per36: float
+    pva_percentile: float
+    pva_total: float = 0.0
+
+
+class AdvancedMetric(BaseModel):
+    key: str
+    category: str
+    label: str
+    value: float
+    display: str
+    unit: str
+    direction: str
+    percentile: float | None = None
+    role_percentile: float | None = None
+    reliability: float
+    stabilizes_at: int
+    year_to_year: float
+    definition: str
+    why: str
+
+
+class AdvancedCategory(BaseModel):
+    key: str
+    label: str
+
+
+class AdvancedNote(BaseModel):
+    category: str
+    text: str
+
+
+class AdvancedProfile(BaseModel):
+    scope: str
+    role: str | None = None
+    categories: list[AdvancedCategory]
+    metrics: list[AdvancedMetric]
+    notes: list[AdvancedNote] = []
+
+
+class PlayerBadge(BaseModel):
+    id: str
+    label: str
+    category: str
+    tier: str
+    percentile: float
+    detail: str
+    rank_text: str
+
+
 class SimilarPlayer(BaseModel):
     player_id: int
     player_name: str
     similarity_score: float
     career_span: str
     explanation: str
+    season: Optional[str] = None
 
 
 class PlayerProfileResponse(BaseModel):
@@ -156,6 +267,11 @@ class PlayerProfileResponse(BaseModel):
     skill_ratings: dict[str, float]
     pfv: Optional[float] = None
     apfv: Optional[float] = None
+    possession_value: Optional[PossessionValue] = None
+    value_map: list[ValueMapPoint] = []
+    impact_timeline: list[ImpactTimelinePoint] = []
+    advanced_profile: AdvancedProfile | None = None
+    badges: list[PlayerBadge] = []
     similar_players: list[SimilarPlayer]
 
 
@@ -165,6 +281,7 @@ class PlayerSearchSuggestion(BaseModel):
     role: str
     career_span: str
     archetypes: list[str]
+    current_season: Optional[str] = None
 
 
 class PlayerLeaderItem(BaseModel):
@@ -175,6 +292,10 @@ class PlayerLeaderItem(BaseModel):
     role: Optional[str] = None
     archetypes: list[str]
     apfv: Optional[float] = None
+    value: Optional[float] = None
+    value_percentile: Optional[float] = None
+    value_total: Optional[float] = None
+    value_label: Optional[str] = None
     box_score: dict[str, PlayerMetricValue]
     skill_ratings: dict[str, float]
 
@@ -225,6 +346,10 @@ class LineupSynergyPlayer(BaseModel):
     prospect_id: Optional[str] = None
     counterpart_id: Optional[int] = None
     counterpart_name: Optional[str] = None
+    value_per36: Optional[float] = None
+    value_percentile: Optional[float] = None
+    value_components: dict[str, float] = {}
+    value_label: Optional[str] = None
 
 
 class LineupSynergyBreakdown(BaseModel):
@@ -283,3 +408,81 @@ class LineupSynergyResponse(BaseModel):
     strength_traits: list[str] = []
     weakness_traits: list[str] = []
     similar_teams: list[SimilarLineupTeam]
+
+
+class TeamQuality(BaseModel):
+    net_rating: float
+    net_rank: int
+    net_all_time_percentile: float
+    offense_rating: float
+    offense_vs_league: float
+    offense_rank: int
+    defense_rating: float
+    defense_vs_league: float
+    defense_rank: int
+    games: int
+    wins: int
+    expected_wins: float
+    pace: float
+    margin_per_game: float
+
+
+class TeamFactor(BaseModel):
+    key: str
+    label: str
+    unit: str
+    value: float
+    league: float
+    points: float
+
+
+class TeamFactors(BaseModel):
+    offense: list[TeamFactor]
+    defense: list[TeamFactor]
+    offense_other: float
+    defense_other: Optional[float] = None
+
+
+class TeamStyleMetric(BaseModel):
+    key: str
+    label: str
+    unit: str
+    percent: bool
+    value: float
+    league: float
+    rank: int
+    high: str
+    low: str
+
+
+class TeamContributor(BaseModel):
+    player_id: int
+    name: str
+    minutes: int
+    games: int
+    per36: float
+    per_game: float
+    minutes_share: float
+
+
+class TeamContributorRest(BaseModel):
+    count: int
+    per_game: float
+
+
+class TeamContributors(BaseModel):
+    players: list[TeamContributor]
+    rest: Optional[TeamContributorRest] = None
+    roster_per_game: Optional[float] = None
+    average_roster_per_game: Optional[float] = None
+    average_per36: Optional[float] = None
+
+
+class TeamReportResponse(BaseModel):
+    team_id: int
+    season: str
+    teams_in_season: int
+    quality: TeamQuality
+    factors: TeamFactors
+    style: list[TeamStyleMetric]
+    contributors: TeamContributors
