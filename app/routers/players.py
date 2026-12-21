@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, Query, Request
 
 from config import (
     PLAYER_METADATA_PATH,
-    PLAYER_PBP_FEATURES_PATH,
+    PLAYER_INDEXES_PATH,
     PLAYER_PROFILES_PATH,
     PLAYER_SEASON_FEATURES_PATH,
 )
@@ -30,13 +30,16 @@ from analytics.player_profiles.season_profiles import (
 )
 from analytics.player_search import rank_player_search
 from analytics.player_profiles.player_badges import player_badges
-from analytics.player_profiles.season_similarity import build_season_pool, similar_player_seasons
-from analytics.player_profiles.advanced_metrics import (
-    advanced_profile_fields,
-    build_advanced_index,
+from analytics.player_profiles.advanced_metrics import advanced_profile_fields
+from analytics.player_profiles.player_indexes import (
+    SIMILAR_PLAYERS_SHOWN,
+    build_player_indexes,
+    load_player_indexes,
+    player_roles,
+    read_player_roles,
+    read_season_features,
 )
 from analytics.player_profiles.winning_value import (
-    build_winning_value_index,
     value_leaders,
     winning_value_fields,
 )
@@ -405,68 +408,53 @@ def _profiles(request: Request) -> dict:
         return json.load(f)
 
 
-SIMILAR_PLAYERS_SHOWN = 4
-_season_pool_lock = threading.Lock()
-
-
-def season_pool(app):
-    pool = getattr(app.state, "season_similarity_pool", None)
-    if pool is not None:
-        return pool
-    with _season_pool_lock:
-        pool = getattr(app.state, "season_similarity_pool", None)
-        if pool is None:
-            pool = build_season_pool(_app_season_features(app))
-            app.state.season_similarity_pool = pool
-    return pool
-
-
 def _season_features(request: Request):
     return _app_season_features(request.app)
 
 
 def _app_season_features(app):
     df = getattr(app.state, "player_season_features", None)
-    if df is not None:
-        return df
-    import pandas as pd
-
-    if not PLAYER_SEASON_FEATURES_PATH.exists():
-        df = pd.DataFrame()
-    else:
-        try:
-            df = pd.read_parquet(PLAYER_SEASON_FEATURES_PATH, engine="fastparquet")
-        except Exception:
-            df = pd.read_parquet(PLAYER_SEASON_FEATURES_PATH)
-    app.state.player_season_features = df
+    if df is None:
+        df = read_season_features()
+        app.state.player_season_features = df
     return df
 
 
+_player_indexes_lock = threading.Lock()
+
+
+def player_indexes(app) -> dict:
+    indexes = getattr(app.state, "player_indexes", None)
+    if indexes is not None:
+        return indexes
+    with _player_indexes_lock:
+        indexes = getattr(app.state, "player_indexes", None)
+        if indexes is None:
+            indexes = load_player_indexes() or _build_player_indexes(app)
+            app.state.player_indexes = indexes
+    return indexes
+
+
+def _build_player_indexes(app) -> dict:
+    print(f"  [WARN] {PLAYER_INDEXES_PATH.name} missing or stale; building in process (run scripts/build_player_indexes.py)")
+    return build_player_indexes()
+
+
 def _winning_value_index(request: Request) -> dict:
-    index = getattr(request.app.state, "winning_value_index", None)
-    if index is None:
-        index = build_winning_value_index(_season_features(request))
-        request.app.state.winning_value_index = index
-    return index
+    return player_indexes(request.app)["winning_value"]
+
+
+def _advanced_index(request: Request) -> dict:
+    return player_indexes(request.app)["advanced"]
+
+
+def _similar_seasons(request: Request, player_id, season: str) -> list[dict]:
+    return list(player_indexes(request.app)["similar_seasons"].get(f"{int(player_id)}|{season}", []))
 
 
 def _player_roles(request: Request) -> dict[int, str]:
     metadata = getattr(request.app.state, "player_metadata", None)
-    if metadata is None and PLAYER_METADATA_PATH.exists():
-        with PLAYER_METADATA_PATH.open() as f:
-            metadata = json.load(f)
-    return {int(pid): entry.get("role") for pid, entry in (metadata or {}).items() if entry.get("role")}
-
-
-def _advanced_index(request: Request) -> dict:
-    index = getattr(request.app.state, "advanced_index", None)
-    if index is None:
-        import pandas as pd
-
-        pbp = pd.read_parquet(PLAYER_PBP_FEATURES_PATH) if PLAYER_PBP_FEATURES_PATH.exists() else pd.DataFrame(columns=["PLAYER_ID", "SEASON"])
-        index = build_advanced_index(_season_features(request), pbp, _player_roles(request))
-        request.app.state.advanced_index = index
-    return index
+    return player_roles(metadata) if metadata is not None else read_player_roles()
 
 
 def _advanced_fields(request: Request, player_id, season: str | None) -> dict:
@@ -524,7 +512,7 @@ def _season_profile_payload(player_id: int, season: str, request: Request) -> di
     )
     payload.update(winning_value_fields(_winning_value_index(request), player_id, normalized))
     payload.update(_advanced_fields(request, player_id, normalized))
-    payload["similar_players"] = similar_player_seasons(season_pool(request.app), player_id, normalized, SIMILAR_PLAYERS_SHOWN)
+    payload["similar_players"] = _similar_seasons(request, player_id, normalized)
     return payload
 
 

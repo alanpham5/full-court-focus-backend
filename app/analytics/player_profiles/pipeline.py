@@ -25,9 +25,11 @@ from analytics.player_profiles.features import (
     normalize_traditional_totals,
 )
 from analytics.player_profiles.nba_client import EndpointResult, NbaStatsClient
+from analytics.player_profiles.player_indexes import rebuild_player_indexes
 from analytics.player_profiles.season_profiles import career_apfv_from_seasons
 from analytics.player_profiles.seasons import current_season_start, seasons_since_1996
 from analytics.player_profiles.similarity import build_similarity_embeddings, build_similarity_index
+from config import DATA_STATIC_DIR
 from analytics.player_profiles.storage import ProfileStorage, StorageConfig
 
 logger = logging.getLogger(__name__)
@@ -421,6 +423,9 @@ def copy_processed_outputs_to_static(storage_root: str, static_dir: Path, gcs_pr
         else:
             source = Path(storage_root) / rel
             target.write_bytes(source.read_bytes())
+
+    if static_dir.resolve() == DATA_STATIC_DIR.resolve():
+        rebuild_player_indexes()
 
 
 def _first_frame(result: EndpointResult) -> pd.DataFrame:

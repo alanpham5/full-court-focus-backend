@@ -374,19 +374,35 @@ def _format(spec: MetricSpec, value: float) -> str:
     return text
 
 
-def _metric_payload(spec: MetricSpec, value: float, minutes: float, pct: float, role_pct: float) -> dict[str, Any]:
+SPEC_BY_KEY = {spec.key: spec for spec in SPECS}
+SPEC_ORDER = {spec.key: i for i, spec in enumerate(SPECS)}
+
+
+def _metric_record(spec: MetricSpec, value: float, minutes: float, pct: float, role_pct: float) -> dict[str, Any]:
     reliability = float(minutes) / (float(minutes) + spec.stabilizes_at) if minutes and minutes > 0 else 0.0
+    return {
+        "key": spec.key,
+        "value": round(float(value), 4),
+        "display": _format(spec, float(value)),
+        "percentile": None if pct is None or pd.isna(pct) else round(float(pct), 1),
+        "role_percentile": None if role_pct is None or pd.isna(role_pct) else round(float(role_pct), 1),
+        "reliability": round(reliability, 3),
+    }
+
+
+def _metric_payload(record: dict[str, Any]) -> dict[str, Any]:
+    spec = SPEC_BY_KEY[record["key"]]
     return {
         "key": spec.key,
         "category": spec.category,
         "label": spec.label,
-        "value": round(float(value), 4),
-        "display": _format(spec, float(value)),
+        "value": record["value"],
+        "display": record["display"],
         "unit": spec.unit,
         "direction": spec.direction,
-        "percentile": None if pct is None or pd.isna(pct) else round(float(pct), 1),
-        "role_percentile": None if role_pct is None or pd.isna(role_pct) else round(float(role_pct), 1),
-        "reliability": round(reliability, 3),
+        "percentile": record["percentile"],
+        "role_percentile": record["role_percentile"],
+        "reliability": record["reliability"],
         "stabilizes_at": spec.stabilizes_at,
         "year_to_year": spec.year_to_year,
         "definition": spec.definition,
@@ -405,7 +421,7 @@ def build_advanced_index(season_features: pd.DataFrame, pbp_features: pd.DataFra
             if value is None or pd.isna(value):
                 continue
             metrics.append(
-                _metric_payload(
+                _metric_record(
                     spec,
                     value,
                     record.get(f"adv_{spec.key}_minutes"),
@@ -415,11 +431,10 @@ def build_advanced_index(season_features: pd.DataFrame, pbp_features: pd.DataFra
             )
         seasons[f"{int(record['PLAYER_ID'])}|{record['SEASON']}"] = metrics
     careers: dict[str, list[dict[str, Any]]] = {}
-    spec_by_key = {spec.key: spec for spec in SPECS}
     career = _career_frame(frame)
     for row in career.itertuples(index=False):
         careers.setdefault(str(int(row.PLAYER_ID)), []).append(
-            _metric_payload(spec_by_key[row.metric], row.value, row.career_minutes, row.pct, row.role_pct)
+            _metric_record(SPEC_BY_KEY[row.metric], row.value, row.career_minutes, row.pct, row.role_pct)
         )
     return {"seasons": seasons, "careers": careers}
 
@@ -437,15 +452,15 @@ def _notes(metrics: list[dict[str, Any]], season_start: int | None) -> list[dict
 
 def advanced_profile_fields(index: dict[str, Any], player_id: int | str, season: str | None, role: str | None) -> dict[str, Any] | None:
     if season:
-        metrics = index["seasons"].get(f"{int(player_id)}|{season}", [])
+        records = index["seasons"].get(f"{int(player_id)}|{season}", [])
         season_start = int(season[:4])
     else:
-        metrics = index["careers"].get(str(int(player_id)), [])
+        records = index["careers"].get(str(int(player_id)), [])
         season_start = None
-    if not metrics:
+    if not records:
         return None
-    order = {spec.key: i for i, spec in enumerate(SPECS)}
-    metrics = sorted(metrics, key=lambda m: order.get(m["key"], 999))
+    records = sorted((r for r in records if r["key"] in SPEC_BY_KEY), key=lambda r: SPEC_ORDER[r["key"]])
+    metrics = [_metric_payload(record) for record in records]
     used = {m["category"] for m in metrics}
     return {
         "scope": "season" if season else "career",

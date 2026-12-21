@@ -327,11 +327,13 @@ async def lifespan(app: FastAPI):
     if prospect_lineup_df is not None:
         print(f"  ✓ Prospect lineup features ({len(prospect_lineup_df)} rows)")
 
-    import threading
+    import time
 
-    from routers.players import season_pool
+    from routers.players import player_indexes
 
-    threading.Thread(target=season_pool, args=(app,), daemon=True).start()
+    started = time.time()
+    player_indexes(app)
+    print(f"  ✓ Precomputed player and team indexes ready in {time.time() - started:.1f}s")
 
     yield
 

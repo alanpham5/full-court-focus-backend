@@ -18,6 +18,7 @@ PLAYER_CAREER_FEATURES_PATH = DATA_STATIC_DIR / "player_career_features.parquet"
 PROSPECTS_JSON_PATH = DATA_STATIC_DIR / "prospects.json"
 PLAYER_SEASON_FEATURES_PATH = DATA_STATIC_DIR / "player_season_features.parquet"
 PLAYER_PBP_FEATURES_PATH = DATA_STATIC_DIR / "player_pbp_features.parquet"
+PLAYER_INDEXES_PATH = DATA_STATIC_DIR / "player_indexes.json.gz"
 TEAM_FACTORS_PATH = DATA_STATIC_DIR / "team_factors.parquet"
 PROSPECT_LINEUP_FEATURES_PATH = DATA_STATIC_DIR / "prospect_lineup_features.parquet"
 

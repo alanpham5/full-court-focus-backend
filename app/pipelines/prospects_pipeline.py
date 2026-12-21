@@ -6,11 +6,13 @@ import os
 import re
 import sys
 import threading
+import time
 from datetime import datetime, timezone
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from io import StringIO
 from pathlib import Path
 from typing import Any
+from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 from bs4 import BeautifulSoup
@@ -286,6 +288,22 @@ def scrape_prospect_stats(html: str) -> pd.DataFrame:
     return out
 
 
+PROFILE_FETCH_WORKERS = 2
+RATE_LIMIT_ATTEMPTS = 5
+RATE_LIMIT_BASE_WAIT = 3.0
+
+
+def fetch_html_with_backoff(url: str) -> str:
+    for attempt in range(RATE_LIMIT_ATTEMPTS):
+        try:
+            return fetch_html(url)
+        except HTTPError as exc:
+            if exc.code != 429 or attempt == RATE_LIMIT_ATTEMPTS - 1:
+                raise
+            time.sleep(RATE_LIMIT_BASE_WAIT * 2**attempt)
+    raise RuntimeError(f"Rate limited fetching {url}")
+
+
 def fetch_heights_weights(prospects: pd.DataFrame) -> pd.DataFrame:
     out = prospects.copy()
     heights = {}
@@ -298,7 +316,7 @@ def fetch_heights_weights(prospects: pd.DataFrame) -> pd.DataFrame:
     def fetch_one(link: str) -> tuple[str, str, str, str]:
         url = f"https://basketball.realgm.com{link}"
         try:
-            html = fetch_html(url)
+            html = fetch_html_with_backoff(url)
             h_match = re.search(r'<strong>Height:</strong>\s*([0-9]+-[0-9]+)', html, re.IGNORECASE)
             w_match = re.search(r'<strong>Weight:</strong>\s*([0-9]+)', html, re.IGNORECASE)
             h = h_match.group(1).strip() if h_match else ""
@@ -328,7 +346,7 @@ def fetch_heights_weights(prospects: pd.DataFrame) -> pd.DataFrame:
             return link, "", "", ""
 
     from tqdm import tqdm
-    with ThreadPoolExecutor(max_workers=5) as executor:
+    with ThreadPoolExecutor(max_workers=PROFILE_FETCH_WORKERS) as executor:
         futures = {executor.submit(fetch_one, link): link for link in unique_links}
         for future in tqdm(as_completed(futures), total=len(futures), desc="Fetching prospect bio details", unit="prospect"):
             link, h, w, t = future.result()
@@ -1062,7 +1080,7 @@ class ProspectsPipeline:
             for path in sorted(draft_dir.glob("prospects_*.json")):
                 try:
                     with path.open(encoding="utf-8") as f:
-                        records = json.load(f)
+                        records, _ = normalize_prospects_payload(json.load(f))
                     for record in records:
                         for col in _PERCENTILE_COLS:
                             val = None
@@ -1100,7 +1118,7 @@ class ProspectsPipeline:
             for path in sorted(draft_dir.glob("prospects_*.json")):
                 try:
                     with path.open(encoding="utf-8") as f:
-                        records = json.load(f)
+                        records, _ = normalize_prospects_payload(json.load(f))
                     for record in records:
                         pfv_metrics = {
                             col: dict(record[col])

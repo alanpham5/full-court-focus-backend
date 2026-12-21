@@ -1,11 +1,9 @@
-import pandas as pd
 from fastapi import APIRouter, HTTPException, Request
 
 from analytics.eras import is_valid_era, normalize_era
-from analytics.player_profiles.winning_value import add_winning_value_columns
 from analytics.similarity import find_similar_teams
-from analytics.team_report import build_team_report_index
-from config import PLAYER_SEASON_FEATURES_PATH, STARTING_LINEUPS_PATH, TEAM_FACTORS_PATH, TEAM_PROFILES_PATH
+from config import STARTING_LINEUPS_PATH, TEAM_PROFILES_PATH
+from routers.players import player_indexes
 from models.schemas import (
     Badge,
     EraSimilarTeamsResponse,
@@ -108,23 +106,8 @@ def get_starting_lineup(team_id: int, season: str, request: Request):
     )
 
 
-def _player_season_features(request: Request) -> pd.DataFrame | None:
-    features = getattr(request.app.state, "player_season_features", None)
-    if features is None and PLAYER_SEASON_FEATURES_PATH.exists():
-        features = pd.read_parquet(PLAYER_SEASON_FEATURES_PATH)
-        request.app.state.player_season_features = features
-    return features
-
-
 def _team_report_index(request: Request) -> dict:
-    index = getattr(request.app.state, "team_report_index", None)
-    if index is None:
-        factors = pd.read_parquet(TEAM_FACTORS_PATH) if TEAM_FACTORS_PATH.exists() else None
-        features = _player_season_features(request)
-        values = add_winning_value_columns(features) if features is not None and not features.empty else None
-        index = build_team_report_index(getattr(request.app.state, "teams_df", None), factors, values)
-        request.app.state.team_report_index = index
-    return index
+    return player_indexes(request.app)["team_reports"]
 
 
 @router.get("/{team_id}/{season}/report", response_model=TeamReportResponse)
