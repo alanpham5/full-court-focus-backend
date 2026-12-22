@@ -29,7 +29,7 @@ jobs:
 
       - name: Link local env, venv and gitignored data
         run: |
-          : "${NBA_LOCAL_REPO:?Set NBA_LOCAL_REPO in the runner's .env to your local checkout}"
+          : "${NBA_LOCAL_REPO:?Set NBA_LOCAL_REPO in the runner .env to your local checkout}"
           for rel in app/.env app/.venv app/data/player_profiles app/data/pbp app/data/historical app/data/tuning; do
             src="$NBA_LOCAL_REPO/$rel"
             if [ -e "$src" ]; then
