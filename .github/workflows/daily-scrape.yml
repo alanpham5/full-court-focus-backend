@@ -1,0 +1,65 @@
+name: Daily NBA scrape
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+    inputs:
+      min_games:
+        description: "Require all teams to have played >= this many games (0 disables the gate)"
+        default: "10"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-nba-scrape
+  cancel-in-progress: false
+
+jobs:
+  scrape:
+    runs-on: [self-hosted, macOS, nba-scraper]
+    timeout-minutes: 120
+    env:
+      MIN_GAMES: ${{ github.event.inputs.min_games || '10' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          clean: false
+
+      - name: Link local env, venv and gitignored data
+        run: |
+          : "${NBA_LOCAL_REPO:?Set NBA_LOCAL_REPO in the runner's .env to your local checkout}"
+          for rel in app/.env app/.venv app/data/player_profiles app/data/pbp app/data/historical app/data/tuning; do
+            src="$NBA_LOCAL_REPO/$rel"
+            if [ -e "$src" ]; then
+              rm -rf "$rel"
+              ln -s "$src" "$rel"
+            fi
+          done
+          test -x app/.venv/bin/python
+
+      - name: Sync dependencies
+        working-directory: app
+        run: .venv/bin/python -m pip install --quiet --disable-pip-version-check -r requirements.txt
+
+      - name: Scrape current season
+        working-directory: app
+        run: .venv/bin/python scripts/check_and_scrape.py --force --min-games "$MIN_GAMES"
+
+      - name: Rebuild player indexes
+        working-directory: app
+        run: .venv/bin/python scripts/build_player_indexes.py
+
+      - name: Commit refreshed data
+        run: |
+          git config user.name "nba-scraper"
+          git config user.email "nba-scraper@users.noreply.github.com"
+          git add app/data/static
+          if git diff --staged --quiet; then
+            echo "No data changes to commit."
+            exit 0
+          fi
+          git commit -m "chore: refresh NBA data $(date -u +%Y-%m-%d)"
+          git pull --rebase --autostash origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

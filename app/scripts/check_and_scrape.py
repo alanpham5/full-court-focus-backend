@@ -73,10 +73,12 @@ def main() -> int:
     season = season_str(current_season_year())
     if args.min_games > 0:
         lowest = min_team_games(season)
-        if lowest is None or lowest < args.min_games:
+        if lowest is None:
+            print(f"Could not read team games played for {season} from stats.nba.com; failing so the run is visible.")
+            return 1
+        if lowest < args.min_games:
             print(
-                f"Season {season} not ready: fewest games played by a team is "
-                f"{lowest if lowest is not None else 'unknown'}, "
+                f"Season {season} not ready: fewest games played by a team is {lowest}, "
                 f"need >= {args.min_games}. Skipping."
             )
             return 0

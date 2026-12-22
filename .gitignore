@@ -34,6 +34,11 @@ htmlcov/
 
 app/data/*/
 !app/data/static/
+app/.venv
+app/data/player_profiles
+app/data/pbp
+app/data/historical
+app/data/tuning
 
 
 .DS_Store
