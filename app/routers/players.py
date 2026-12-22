@@ -10,7 +10,6 @@ from config import (
     PLAYER_SEASON_FEATURES_PATH,
 )
 from models.schemas import (
-    PlayerLeaderItem,
     PlayerLeadersResponse,
     PlayerProfileResponse,
     PlayerSearchSuggestion,
@@ -39,12 +38,17 @@ from analytics.player_profiles.player_indexes import (
     read_player_roles,
     read_season_features,
 )
+from analytics.player_profiles.leaderboard import (
+    advanced_columns,
+    build_leaderboard,
+    sort_leaderboard,
+    sortable_keys,
+)
 from analytics.player_profiles.winning_value import (
     value_leaders,
     winning_value_fields,
 )
 from analytics.skill_ratings import SKILL_AXES, compute_skill_ratings
-from analytics.player_profiles.features import height_to_inches
 
 router = APIRouter(prefix="/players", tags=["players"])
 
@@ -141,40 +145,6 @@ def players_by_archetype(
     return matches[:limit]
 
 
-PLAYER_BOX_KEYS = (
-    "pts_per36",
-    "reb_per36",
-    "ast_per36",
-    "stl_per36",
-    "blk_per36",
-    "tov_per36",
-    "ts_pct",
-    "efg_pct",
-    "fg3a_rate",
-    "fta_rate",
-    "mpg",
-)
-LEADER_BOX_SORT_PREFIX = "box_"
-LEADER_SORTABLE_KEYS = {
-    "apfv",
-    "value",
-    "value_total",
-    "height",
-    "weight",
-    *SKILL_AXES,
-    *(f"{LEADER_BOX_SORT_PREFIX}{key}" for key in PLAYER_BOX_KEYS),
-}
-
-LEADER_MIN_QUALIFYING_MINUTES = 300.0
-
-
-def _is_qualified(profile: dict) -> bool:
-    games = float(profile.get("career_games", 0) or 0)
-    mpg = profile.get("playstyle_metrics", {}).get("mpg")
-    mpg_value = float(mpg.get("value", 0) or 0) if isinstance(mpg, dict) else 0.0
-    return games * mpg_value >= LEADER_MIN_QUALIFYING_MINUTES
-
-
 @router.get("/value-leaders")
 def get_value_leaders(request: Request, season: str | None = None, limit: int = Query(8, ge=1, le=40)):
     return value_leaders(_winning_value_index(request), season, limit)
@@ -190,6 +160,7 @@ def get_player_leaders(
     sort: str = Query("value"),
     order: str = Query("desc"),
 ):
+    normalized = None
     if season is not None:
         normalized = normalize_season(season)
         if normalized is None:
@@ -197,55 +168,23 @@ def get_player_leaders(
                 status_code=400,
                 detail=f"Invalid season '{season}'. Use 'YYYY-YY' (e.g. '2024-25') or 'YYYY'.",
             )
-        source = _season_bundle(request, normalized).values()
-    else:
-        source = _profiles(request).values()
 
-    value_index = _winning_value_index(request)
-    items = [_with_value(_leader_item(p), value_index, normalized if season is not None else None) for p in source if _is_qualified(p)]
-    roles = sorted({i.role for i in items if i.role})
-
+    rows = _leaderboard_rows(request, normalized)
+    roles = sorted({row["role"] for row in rows if row["role"]})
     if role:
-        items = [i for i in items if i.role == role]
+        rows = [row for row in rows if row["role"] == role]
 
-    sort_key = sort if sort in LEADER_SORTABLE_KEYS else "value"
+    sort_key = sort if sort in sortable_keys() else "value"
     descending = order != "asc"
-    if sort_key in SKILL_AXES:
-        def sort_value(item):
-            return item.skill_ratings.get(sort_key, 0.0)
-    elif sort_key.startswith(LEADER_BOX_SORT_PREFIX):
-        box_key = sort_key[len(LEADER_BOX_SORT_PREFIX):]
+    rows = sort_leaderboard(rows, sort_key, descending)
 
-        def sort_value(item):
-            metric = item.box_score.get(box_key)
-            return metric.value if metric is not None else 0.0
-    elif sort_key in ("value", "value_total"):
-        def sort_value(item):
-            metric = getattr(item, sort_key)
-            return metric if metric is not None else float("-inf")
-    elif sort_key == "height":
-        def sort_value(item):
-            return height_to_inches(item.height) if item.height else 0.0
-    elif sort_key == "weight":
-        def sort_value(item):
-            return _weight_value(item.weight)
-    else:
-        def sort_value(item):
-            return item.apfv if item.apfv is not None else -1.0
-
-    items.sort(
-        key=lambda i: (sort_value(i), i.apfv if i.apfv is not None else -1.0),
-        reverse=descending,
-    )
-
-    total = len(items)
+    total = len(rows)
     total_pages = max(1, (total + page_size - 1) // page_size)
     page = min(page, total_pages)
     start = (page - 1) * page_size
-    page_items = items[start : start + page_size]
 
     return PlayerLeadersResponse(
-        players=page_items,
+        players=rows[start : start + page_size],
         page=page,
         page_size=page_size,
         total=total,
@@ -254,61 +193,25 @@ def get_player_leaders(
         roles=roles,
         sort=sort_key,
         order="desc" if descending else "asc",
+        advanced_columns=advanced_columns(),
     )
 
 
-def _with_value(item: PlayerLeaderItem, index: dict, season: str | None) -> PlayerLeaderItem:
-    fields = winning_value_fields(index, item.player_id, season)
-    if not fields:
-        return item
-    item.value = fields["possession_value"]["per36"]
-    item.value_percentile = fields["possession_value"]["percentile"]
-    item.value_total = fields["possession_value"]["total"]
-    item.value_label = fields["possession_value"]["label"]
-    return item
-
-
-def _weight_value(weight) -> float:
-    try:
-        return float(weight)
-    except (TypeError, ValueError):
-        return 0.0
-
-
-def _metric_value(metric) -> dict:
-    if isinstance(metric, dict):
-        try:
-            return {
-                "value": float(metric.get("value", 0.0) or 0.0),
-                "percentile": float(metric.get("percentile", 0.0) or 0.0),
-            }
-        except (TypeError, ValueError):
-            return {"value": 0.0, "percentile": 0.0}
-    return {"value": 0.0, "percentile": 0.0}
-
-
-def _leader_item(profile: dict) -> PlayerLeaderItem:
-    metrics = profile.get("playstyle_metrics", {}) or {}
-    apfv = profile.get("apfv")
-    skill_percentiles = {axis: _metric_pctile(metrics.get(axis)) for axis in SKILL_AXES}
-    return PlayerLeaderItem(
-        player_id=int(profile.get("player_id")),
-        player_name=str(profile.get("player_name", "")),
-        height=_clean_str(profile.get("height")),
-        weight=profile.get("weight"),
-        role=_clean_str(profile.get("role")),
-        archetypes=list(profile.get("archetypes", []) or []),
-        apfv=apfv,
-        box_score={key: _metric_value(metrics.get(key)) for key in PLAYER_BOX_KEYS},
-        skill_ratings=compute_skill_ratings(skill_percentiles, apfv),
-    )
-
-
-def _clean_str(value):
-    if value is None:
-        return None
-    text = str(value).strip()
-    return text or None
+def _leaderboard_rows(request: Request, season: str | None) -> list[dict]:
+    cache = getattr(request.app.state, "leaderboard_rows", None)
+    if cache is None:
+        cache = {}
+        request.app.state.leaderboard_rows = cache
+    key = season or "career"
+    if key not in cache:
+        cache[key] = build_leaderboard(
+            _season_features(request),
+            season,
+            _winning_value_index(request),
+            _advanced_index(request),
+            _player_roles(request),
+        )
+    return cache[key]
 
 
 def _metric_pctile(metric) -> float:

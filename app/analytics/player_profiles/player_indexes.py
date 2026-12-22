@@ -15,16 +15,18 @@ from analytics.player_profiles import (
     features,
     season_similarity,
     similarity,
+    similarity_features,
     winning_value,
 )
 from analytics.player_profiles.advanced_metrics import build_advanced_index
-from analytics.player_profiles.season_similarity import build_season_pool, similar_player_seasons
+from analytics.player_profiles.season_similarity import build_season_pool, similar_seasons_index
 from analytics.player_profiles.winning_value import add_winning_value_columns, build_winning_value_index
 from analytics.team_report import build_team_report_index
 from config import (
     PLAYER_INDEXES_PATH,
     PLAYER_METADATA_PATH,
     PLAYER_PBP_FEATURES_PATH,
+    PLAYER_PROFILES_PATH,
     PLAYER_SEASON_FEATURES_PATH,
     TEAM_FACTORS_PATH,
     TEAMS_PARQUET_PATH,
@@ -36,6 +38,7 @@ SOURCE_PATHS = (
     PLAYER_SEASON_FEATURES_PATH,
     PLAYER_PBP_FEATURES_PATH,
     PLAYER_METADATA_PATH,
+    PLAYER_PROFILES_PATH,
     TEAMS_PARQUET_PATH,
     TEAM_FACTORS_PATH,
     *(
@@ -45,6 +48,7 @@ SOURCE_PATHS = (
             advanced_metrics,
             season_similarity,
             similarity,
+            similarity_features,
             archetypes,
             features,
             similarity_scoring,
@@ -88,14 +92,22 @@ def read_player_roles(path: Path = PLAYER_METADATA_PATH) -> dict[int, str]:
         return player_roles(json.load(f))
 
 
-def build_similar_seasons(season_features: pd.DataFrame, k: int = SIMILAR_PLAYERS_SHOWN) -> dict[str, list[dict[str, Any]]]:
+def season_value_percentiles(season_features: pd.DataFrame) -> pd.Series:
+    values = add_winning_value_columns(season_features)
+    keys = pd.to_numeric(values["PLAYER_ID"], errors="coerce").astype(int).astype(str) + "|" + values["SEASON"].astype(str)
+    return pd.Series(values["pva_percentile"].to_numpy(), index=keys)
+
+
+def build_similar_seasons(
+    season_features: pd.DataFrame,
+    pbp_features: pd.DataFrame,
+    roles: dict[int, str],
+    k: int = SIMILAR_PLAYERS_SHOWN,
+) -> dict[str, list[dict[str, Any]]]:
     if season_features.empty:
         return {}
-    pool = build_season_pool(season_features)
-    return {
-        f"{int(player_id)}|{season}": similar_player_seasons(pool, int(player_id), str(season), k)
-        for player_id, season in zip(pool.player_ids, pool.seasons)
-    }
+    pool = build_season_pool(season_features, pbp_features, roles, season_value_percentiles(season_features))
+    return similar_seasons_index(pool, k)
 
 
 def build_team_reports(season_features: pd.DataFrame) -> dict[str, dict[str, Any]]:
@@ -111,7 +123,7 @@ def build_player_indexes() -> dict[str, Any]:
         "fingerprint": source_fingerprint(),
         "winning_value": build_winning_value_index(season_features),
         "advanced": build_advanced_index(season_features, read_pbp_features(), read_player_roles()),
-        "similar_seasons": build_similar_seasons(season_features),
+        "similar_seasons": build_similar_seasons(season_features, read_pbp_features(), read_player_roles()),
         "team_reports": build_team_reports(season_features),
     }
 

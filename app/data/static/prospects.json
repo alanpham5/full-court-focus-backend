@@ -1,6 +1,6 @@
 {
   "draft_class_year": 2027,
-  "generated_at": "2026-12-21T22:07:57.206908+00:00",
+  "generated_at": "2026-12-22T05:58:46.934414+00:00",
   "prospects": [
     {
       "prospect_id": "paulius-murauskas",
@@ -55,34 +55,34 @@
         {
           "player_id": 1712,
           "player_name": "Antawn Jamison",
-          "similarity_score": 56.4,
+          "similarity_score": 55.6,
           "career_span": "1998-99 to 2013-14",
+          "position_group": "W",
+          "role": "Designated Scorer"
+        },
+        {
+          "player_id": 2547,
+          "player_name": "Chris Bosh",
+          "similarity_score": 45.1,
+          "career_span": "2003-04 to 2015-16",
           "position_group": "W",
           "role": "Designated Scorer"
         },
         {
           "player_id": 1628374,
           "player_name": "Lauri Markkanen",
-          "similarity_score": 49.3,
+          "similarity_score": 45.1,
           "career_span": "2017-18 to 2026-27",
           "position_group": "W",
           "role": "Designated Scorer"
         },
         {
-          "player_id": 1496,
-          "player_name": "Keith Van Horn",
-          "similarity_score": 49.3,
-          "career_span": "1997-98 to 2005-06",
+          "player_id": 1629008,
+          "player_name": "Michael Porter Jr.",
+          "similarity_score": 45.1,
+          "career_span": "2019-20 to 2026-27",
           "position_group": "W",
           "role": "Designated Scorer"
-        },
-        {
-          "player_id": 1628381,
-          "player_name": "John Collins",
-          "similarity_score": 49.3,
-          "career_span": "2017-18 to 2026-27",
-          "position_group": "W",
-          "role": "Rim Attacker"
         }
       ],
       "raw_stats": {
@@ -159,7 +159,7 @@
         {
           "player_id": 1712,
           "player_name": "Antawn Jamison",
-          "similarity_score": 29.8,
+          "similarity_score": 29.7,
           "career_span": "1998-99 to 2013-14",
           "position_group": "W",
           "role": "Designated Scorer"
@@ -181,10 +181,10 @@
           "role": "Rim Attacker"
         },
         {
-          "player_id": 1629628,
-          "player_name": "RJ Barrett",
-          "similarity_score": 27.7,
-          "career_span": "2019-20 to 2026-27",
+          "player_id": 101122,
+          "player_name": "Danny Granger",
+          "similarity_score": 29.7,
+          "career_span": "2005-06 to 2014-15",
           "position_group": "W",
           "role": "Designated Scorer"
         }
@@ -261,36 +261,36 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 1629639,
-          "player_name": "Tyler Herro",
-          "similarity_score": 36.6,
-          "career_span": "2019-20 to 2026-27",
-          "position_group": "W",
-          "role": "Secondary Creator"
-        },
-        {
-          "player_id": 1630217,
-          "player_name": "Desmond Bane",
-          "similarity_score": 35.7,
-          "career_span": "2020-21 to 2026-27",
-          "position_group": "W",
-          "role": "Secondary Creator"
-        },
-        {
-          "player_id": 203114,
-          "player_name": "Khris Middleton",
-          "similarity_score": 35.7,
-          "career_span": "2012-13 to 2026-27",
-          "position_group": "W",
+          "player_id": 1641764,
+          "player_name": "Brandin Podziemski",
+          "similarity_score": 37.2,
+          "career_span": "2023-24 to 2026-27",
+          "position_group": "G",
           "role": "Secondary Creator"
         },
         {
           "player_id": 1626179,
           "player_name": "Terry Rozier",
-          "similarity_score": 35.7,
+          "similarity_score": 30.2,
           "career_span": "2015-16 to 2024-25",
           "position_group": "W",
           "role": "Secondary Creator"
+        },
+        {
+          "player_id": 203903,
+          "player_name": "Jordan Clarkson",
+          "similarity_score": 30.6,
+          "career_span": "2014-15 to 2026-27",
+          "position_group": "W",
+          "role": "Designated Scorer"
+        },
+        {
+          "player_id": 201977,
+          "player_name": "Marcus Thornton",
+          "similarity_score": 35.7,
+          "career_span": "2009-10 to 2016-17",
+          "position_group": "W",
+          "role": "Designated Scorer"
         }
       ],
       "raw_stats": {
@@ -367,32 +367,32 @@
         {
           "player_id": 1631099,
           "player_name": "Keegan Murray",
-          "similarity_score": 26.1,
+          "similarity_score": 25.7,
           "career_span": "2022-23 to 2026-27",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
+          "player_id": 2772,
+          "player_name": "Trevor Ariza",
+          "similarity_score": 25.7,
+          "career_span": "2004-05 to 2021-22",
+          "position_group": "W",
+          "role": "Perimeter Specialist"
+        },
+        {
+          "player_id": 1630183,
+          "player_name": "Jaden McDaniels",
+          "similarity_score": 25.7,
+          "career_span": "2020-21 to 2026-27",
+          "position_group": "W",
+          "role": "Defensive Specialist"
+        },
+        {
           "player_id": 201960,
           "player_name": "DeMarre Carroll",
-          "similarity_score": 32.2,
+          "similarity_score": 29.1,
           "career_span": "2009-10 to 2019-20",
-          "position_group": "W",
-          "role": "Perimeter Specialist"
-        },
-        {
-          "player_id": 1629652,
-          "player_name": "Luguentz Dort",
-          "similarity_score": 26.5,
-          "career_span": "2019-20 to 2026-27",
-          "position_group": "W",
-          "role": "Perimeter Specialist"
-        },
-        {
-          "player_id": 101107,
-          "player_name": "Marvin Williams",
-          "similarity_score": 26.1,
-          "career_span": "2005-06 to 2019-20",
           "position_group": "W",
           "role": "Perimeter Specialist"
         }
@@ -469,36 +469,36 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 203497,
-          "player_name": "Rudy Gobert",
-          "similarity_score": 52.7,
-          "career_span": "2013-14 to 2026-27",
+          "player_id": 2397,
+          "player_name": "Yao Ming",
+          "similarity_score": 47.4,
+          "career_span": "2002-03 to 2010-11",
           "position_group": "W",
-          "role": "Interior Presence"
+          "role": "Designated Scorer"
         },
         {
-          "player_id": 2744,
-          "player_name": "Al Jefferson",
-          "similarity_score": 46.3,
-          "career_span": "2004-05 to 2017-18",
+          "player_id": 2405,
+          "player_name": "Amar'e Stoudemire",
+          "similarity_score": 47.4,
+          "career_span": "2002-03 to 2015-16",
           "position_group": "W",
           "role": "Designated Scorer"
         },
         {
           "player_id": 980,
           "player_name": "Zydrunas Ilgauskas",
-          "similarity_score": 55.7,
+          "similarity_score": 57.4,
           "career_span": "1997-98 to 2010-11",
           "position_group": "W",
           "role": "Interior Presence"
         },
         {
-          "player_id": 201572,
-          "player_name": "Brook Lopez",
-          "similarity_score": 46.3,
-          "career_span": "2008-09 to 2026-27",
+          "player_id": 297,
+          "player_name": "Alonzo Mourning",
+          "similarity_score": 47.4,
+          "career_span": "1996-97 to 2007-08",
           "position_group": "W",
-          "role": "Rim Attacker"
+          "role": "Designated Scorer"
         }
       ],
       "raw_stats": {
@@ -573,34 +573,34 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 201943,
-          "player_name": "Brandon Jennings",
-          "similarity_score": 46.5,
-          "career_span": "2009-10 to 2017-18",
-          "position_group": "W",
-          "role": "Playmaker"
-        },
-        {
           "player_id": 1715,
           "player_name": "Jason Williams",
-          "similarity_score": 53.2,
+          "similarity_score": 52.4,
           "career_span": "1998-99 to 2010-11",
           "position_group": "W",
           "role": "Playmaker"
         },
         {
-          "player_id": 202688,
-          "player_name": "Brandon Knight",
-          "similarity_score": 47.9,
-          "career_span": "2011-12 to 2021-22",
+          "player_id": 1891,
+          "player_name": "Jason Terry",
+          "similarity_score": 49.5,
+          "career_span": "1999-00 to 2017-18",
           "position_group": "W",
           "role": "Secondary Creator"
         },
         {
-          "player_id": 203079,
-          "player_name": "Dion Waiters",
-          "similarity_score": 46.3,
-          "career_span": "2012-13 to 2019-20",
+          "player_id": 1626179,
+          "player_name": "Terry Rozier",
+          "similarity_score": 45.9,
+          "career_span": "2015-16 to 2024-25",
+          "position_group": "W",
+          "role": "Secondary Creator"
+        },
+        {
+          "player_id": 1729,
+          "player_name": "Ricky Davis",
+          "similarity_score": 45.6,
+          "career_span": "1998-99 to 2009-10",
           "position_group": "W",
           "role": "Secondary Creator"
         }
@@ -677,17 +677,17 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 782,
-          "player_name": "Mitch Richmond",
-          "similarity_score": 34.6,
-          "career_span": "1996-97 to 2001-02",
+          "player_id": 951,
+          "player_name": "Ray Allen",
+          "similarity_score": 34.9,
+          "career_span": "1996-97 to 2013-14",
           "position_group": "W",
           "role": "Designated Scorer"
         },
         {
           "player_id": 2755,
           "player_name": "Kevin Martin",
-          "similarity_score": 39.3,
+          "similarity_score": 39.5,
           "career_span": "2004-05 to 2015-16",
           "position_group": "W",
           "role": "Designated Scorer"
@@ -695,7 +695,7 @@
         {
           "player_id": 2072,
           "player_name": "Michael Redd",
-          "similarity_score": 34.6,
+          "similarity_score": 34.9,
           "career_span": "2000-01 to 2011-12",
           "position_group": "W",
           "role": "Designated Scorer"
@@ -703,7 +703,7 @@
         {
           "player_id": 397,
           "player_name": "Reggie Miller",
-          "similarity_score": 36.5,
+          "similarity_score": 36.8,
           "career_span": "1996-97 to 2004-05",
           "position_group": "W",
           "role": "Designated Scorer"
@@ -783,7 +783,7 @@
         {
           "player_id": 2406,
           "player_name": "Caron Butler",
-          "similarity_score": 58.6,
+          "similarity_score": 56.0,
           "career_span": "2002-03 to 2015-16",
           "position_group": "W",
           "role": "Rim Attacker"
@@ -791,26 +791,26 @@
         {
           "player_id": 2202,
           "player_name": "Jason Richardson",
-          "similarity_score": 51.9,
+          "similarity_score": 49.5,
           "career_span": "2001-02 to 2014-15",
           "position_group": "W",
           "role": "Designated Scorer"
         },
         {
-          "player_id": 1749,
-          "player_name": "Cuttino Mobley",
-          "similarity_score": 51.8,
-          "career_span": "1998-99 to 2008-09",
+          "player_id": 203114,
+          "player_name": "Khris Middleton",
+          "similarity_score": 45.3,
+          "career_span": "2012-13 to 2026-27",
           "position_group": "W",
-          "role": "Perimeter Specialist"
+          "role": "Secondary Creator"
         },
         {
-          "player_id": 2736,
-          "player_name": "Luol Deng",
-          "similarity_score": 51.8,
-          "career_span": "2004-05 to 2018-19",
+          "player_id": 1894,
+          "player_name": "Corey Maggette",
+          "similarity_score": 49.6,
+          "career_span": "1999-00 to 2012-13",
           "position_group": "W",
-          "role": "Rim Attacker"
+          "role": "Designated Scorer"
         }
       ],
       "raw_stats": {
@@ -885,14 +885,6 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 202331,
-          "player_name": "Paul George",
-          "similarity_score": 46.1,
-          "career_span": "2010-11 to 2026-27",
-          "position_group": "W",
-          "role": "Designated Scorer"
-        },
-        {
           "player_id": 224,
           "player_name": "Eddie Jones",
           "similarity_score": 53.4,
@@ -901,18 +893,26 @@
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 1630530,
-          "player_name": "Trey Murphy III",
-          "similarity_score": 46.3,
-          "career_span": "2021-22 to 2026-27",
+          "player_id": 1630170,
+          "player_name": "Devin Vassell",
+          "similarity_score": 48.1,
+          "career_span": "2020-21 to 2026-27",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
           "player_id": 203095,
           "player_name": "Evan Fournier",
-          "similarity_score": 48.6,
+          "similarity_score": 48.4,
           "career_span": "2012-13 to 2023-24",
+          "position_group": "W",
+          "role": "Perimeter Specialist"
+        },
+        {
+          "player_id": 954,
+          "player_name": "Kerry Kittles",
+          "similarity_score": 46.1,
+          "career_span": "1996-97 to 2004-05",
           "position_group": "W",
           "role": "Perimeter Specialist"
         }
@@ -989,34 +989,34 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 397,
-          "player_name": "Reggie Miller",
-          "similarity_score": 35.7,
-          "career_span": "1996-97 to 2004-05",
+          "player_id": 1627736,
+          "player_name": "Malik Beasley",
+          "similarity_score": 52.0,
+          "career_span": "2016-17 to 2024-25",
           "position_group": "W",
-          "role": "Designated Scorer"
+          "role": "Perimeter Specialist"
         },
         {
-          "player_id": 203903,
-          "player_name": "Jordan Clarkson",
-          "similarity_score": 34.3,
-          "career_span": "2014-15 to 2026-27",
+          "player_id": 397,
+          "player_name": "Reggie Miller",
+          "similarity_score": 34.8,
+          "career_span": "1996-97 to 2004-05",
           "position_group": "W",
           "role": "Designated Scorer"
         },
         {
           "player_id": 1629013,
           "player_name": "Landry Shamet",
-          "similarity_score": 56.7,
+          "similarity_score": 63.4,
           "career_span": "2018-19 to 2026-27",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 1627854,
-          "player_name": "Bryn Forbes",
-          "similarity_score": 50.1,
-          "career_span": "2016-17 to 2022-23",
+          "player_id": 201975,
+          "player_name": "Jodie Meeks",
+          "similarity_score": 51.4,
+          "career_span": "2009-10 to 2018-19",
           "position_group": "W",
           "role": "Perimeter Specialist"
         }
@@ -1093,36 +1093,36 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 2405,
-          "player_name": "Amar'e Stoudemire",
-          "similarity_score": 19.8,
-          "career_span": "2002-03 to 2015-16",
+          "player_id": 201600,
+          "player_name": "Omer Asik",
+          "similarity_score": 47.3,
+          "career_span": "2010-11 to 2017-18",
           "position_group": "W",
-          "role": "Designated Scorer"
+          "role": "Defensive Specialist"
         },
         {
           "player_id": 121,
           "player_name": "Patrick Ewing",
-          "similarity_score": 22.4,
+          "similarity_score": 23.6,
           "career_span": "1996-97 to 2001-02",
           "position_group": "W",
           "role": "Designated Scorer"
         },
         {
-          "player_id": 1629028,
-          "player_name": "Deandre Ayton",
-          "similarity_score": 21.2,
-          "career_span": "2018-19 to 2026-27",
+          "player_id": 788,
+          "player_name": "Kevin Willis",
+          "similarity_score": 31.1,
+          "career_span": "1996-97 to 2006-07",
           "position_group": "W",
           "role": "Interior Presence"
         },
         {
-          "player_id": 761,
-          "player_name": "Matt Geiger",
-          "similarity_score": 28.2,
-          "career_span": "1996-97 to 2001-02",
+          "player_id": 2201,
+          "player_name": "Eddy Curry",
+          "similarity_score": 24.9,
+          "career_span": "2001-02 to 2012-13",
           "position_group": "W",
-          "role": "Interior Presence"
+          "role": "Designated Scorer"
         }
       ],
       "raw_stats": {
@@ -1199,34 +1199,34 @@
         {
           "player_id": 364,
           "player_name": "Rex Chapman",
-          "similarity_score": 75.1,
+          "similarity_score": 68.7,
           "career_span": "1996-97 to 1999-00",
           "position_group": "G",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 137,
-          "player_name": "Vernon Maxwell",
-          "similarity_score": 74.1,
-          "career_span": "1996-97 to 2000-01",
+          "player_id": 200755,
+          "player_name": "JJ Redick",
+          "similarity_score": 61.0,
+          "career_span": "2006-07 to 2020-21",
+          "position_group": "W",
+          "role": "Perimeter Specialist"
+        },
+        {
+          "player_id": 702,
+          "player_name": "Voshon Lenard",
+          "similarity_score": 60.5,
+          "career_span": "1996-97 to 2005-06",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
           "player_id": 203903,
           "player_name": "Jordan Clarkson",
-          "similarity_score": 46.3,
+          "similarity_score": 47.3,
           "career_span": "2014-15 to 2026-27",
           "position_group": "W",
           "role": "Designated Scorer"
-        },
-        {
-          "player_id": 1627736,
-          "player_name": "Malik Beasley",
-          "similarity_score": 51.4,
-          "career_span": "2016-17 to 2024-25",
-          "position_group": "W",
-          "role": "Perimeter Specialist"
         }
       ],
       "raw_stats": {
@@ -1301,14 +1301,6 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 201566,
-          "player_name": "Russell Westbrook",
-          "similarity_score": 26.9,
-          "career_span": "2008-09 to 2025-26",
-          "position_group": "W",
-          "role": "Playmaker"
-        },
-        {
           "player_id": 1627749,
           "player_name": "Dejounte Murray",
           "similarity_score": 33.1,
@@ -1317,17 +1309,25 @@
           "role": "Playmaker"
         },
         {
-          "player_id": 101108,
-          "player_name": "Chris Paul",
-          "similarity_score": 26.9,
-          "career_span": "2005-06 to 2025-26",
+          "player_id": 1630163,
+          "player_name": "LaMelo Ball",
+          "similarity_score": 26.8,
+          "career_span": "2020-21 to 2026-27",
+          "position_group": "W",
+          "role": "Playmaker"
+        },
+        {
+          "player_id": 200765,
+          "player_name": "Rajon Rondo",
+          "similarity_score": 26.8,
+          "career_span": "2006-07 to 2021-22",
           "position_group": "W",
           "role": "Playmaker"
         },
         {
           "player_id": 203487,
           "player_name": "Michael Carter-Williams",
-          "similarity_score": 26.9,
+          "similarity_score": 26.8,
           "career_span": "2013-14 to 2022-23",
           "position_group": "W",
           "role": "Playmaker"
@@ -1405,34 +1405,34 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 978,
-          "player_name": "Peja Stojakovic",
-          "similarity_score": 61.2,
-          "career_span": "1998-99 to 2010-11",
-          "position_group": "W",
-          "role": "Designated Scorer"
-        },
-        {
           "player_id": 1628415,
           "player_name": "Dillon Brooks",
-          "similarity_score": 66.8,
+          "similarity_score": 67.5,
           "career_span": "2017-18 to 2026-27",
           "position_group": "W",
           "role": "Rim Attacker"
         },
         {
+          "player_id": 2050,
+          "player_name": "Morris Peterson",
+          "similarity_score": 77.2,
+          "career_span": "2000-01 to 2010-11",
+          "position_group": "W",
+          "role": "Perimeter Specialist"
+        },
+        {
           "player_id": 2747,
           "player_name": "JR Smith",
-          "similarity_score": 71.7,
+          "similarity_score": 65.8,
           "career_span": "2004-05 to 2019-20",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 2050,
-          "player_name": "Morris Peterson",
-          "similarity_score": 71.8,
-          "career_span": "2000-01 to 2010-11",
+          "player_id": 201569,
+          "player_name": "Eric Gordon",
+          "similarity_score": 55.8,
+          "career_span": "2008-09 to 2025-26",
           "position_group": "W",
           "role": "Perimeter Specialist"
         }
@@ -1511,31 +1511,31 @@
         {
           "player_id": 101108,
           "player_name": "Chris Paul",
-          "similarity_score": 48.4,
+          "similarity_score": 46.6,
           "career_span": "2005-06 to 2025-26",
           "position_group": "W",
           "role": "Playmaker"
         },
         {
-          "player_id": 210,
-          "player_name": "Terrell Brandon",
-          "similarity_score": 41.1,
-          "career_span": "1996-97 to 2001-02",
+          "player_id": 202689,
+          "player_name": "Kemba Walker",
+          "similarity_score": 36.6,
+          "career_span": "2011-12 to 2022-23",
           "position_group": "W",
           "role": "Playmaker"
         },
         {
-          "player_id": 1627749,
-          "player_name": "Dejounte Murray",
-          "similarity_score": 40.9,
-          "career_span": "2016-17 to 2026-27",
+          "player_id": 302,
+          "player_name": "Mookie Blaylock",
+          "similarity_score": 40.0,
+          "career_span": "1996-97 to 2001-02",
           "position_group": "W",
           "role": "Playmaker"
         },
         {
           "player_id": 201144,
           "player_name": "Mike Conley",
-          "similarity_score": 46.3,
+          "similarity_score": 39.6,
           "career_span": "2007-08 to 2026-27",
           "position_group": "W",
           "role": "Playmaker"
@@ -1615,32 +1615,32 @@
         {
           "player_id": 947,
           "player_name": "Allen Iverson",
-          "similarity_score": 39.6,
+          "similarity_score": 47.7,
           "career_span": "1996-97 to 2009-10",
+          "position_group": "W",
+          "role": "Playmaker"
+        },
+        {
+          "player_id": 101108,
+          "player_name": "Chris Paul",
+          "similarity_score": 47.0,
+          "career_span": "2005-06 to 2025-26",
+          "position_group": "W",
+          "role": "Playmaker"
+        },
+        {
+          "player_id": 210,
+          "player_name": "Terrell Brandon",
+          "similarity_score": 45.8,
+          "career_span": "1996-97 to 2001-02",
           "position_group": "W",
           "role": "Playmaker"
         },
         {
           "player_id": 201943,
           "player_name": "Brandon Jennings",
-          "similarity_score": 47.5,
+          "similarity_score": 52.0,
           "career_span": "2009-10 to 2017-18",
-          "position_group": "W",
-          "role": "Playmaker"
-        },
-        {
-          "player_id": 757,
-          "player_name": "Damon Stoudamire",
-          "similarity_score": 42.6,
-          "career_span": "1996-97 to 2007-08",
-          "position_group": "W",
-          "role": "Playmaker"
-        },
-        {
-          "player_id": 72,
-          "player_name": "Kenny Anderson",
-          "similarity_score": 50.2,
-          "career_span": "1996-97 to 2004-05",
           "position_group": "W",
           "role": "Playmaker"
         }
@@ -1719,34 +1719,34 @@
         {
           "player_id": 203506,
           "player_name": "Victor Oladipo",
-          "similarity_score": 42.8,
+          "similarity_score": 43.8,
           "career_span": "2013-14 to 2022-23",
           "position_group": "W",
           "role": "Secondary Creator"
         },
         {
-          "player_id": 202710,
-          "player_name": "Jimmy Butler III",
-          "similarity_score": 36.6,
-          "career_span": "2011-12 to 2025-26",
+          "player_id": 101145,
+          "player_name": "Monta Ellis",
+          "similarity_score": 37.8,
+          "career_span": "2005-06 to 2016-17",
           "position_group": "W",
           "role": "Secondary Creator"
         },
         {
           "player_id": 202339,
           "player_name": "Eric Bledsoe",
-          "similarity_score": 39.1,
+          "similarity_score": 40.4,
           "career_span": "2010-11 to 2021-22",
           "position_group": "W",
           "role": "Playmaker"
         },
         {
-          "player_id": 1500,
-          "player_name": "Ron Mercer",
-          "similarity_score": 43.9,
-          "career_span": "1997-98 to 2004-05",
+          "player_id": 1716,
+          "player_name": "Larry Hughes",
+          "similarity_score": 37.8,
+          "career_span": "1998-99 to 2011-12",
           "position_group": "W",
-          "role": "Rim Attacker"
+          "role": "Secondary Creator"
         }
       ],
       "raw_stats": {
@@ -1821,34 +1821,34 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 364,
-          "player_name": "Rex Chapman",
-          "similarity_score": 45.9,
-          "career_span": "1996-97 to 1999-00",
-          "position_group": "G",
-          "role": "Perimeter Specialist"
-        },
-        {
           "player_id": 201158,
           "player_name": "Marco Belinelli",
-          "similarity_score": 56.6,
+          "similarity_score": 56.9,
           "career_span": "2007-08 to 2019-20",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 107,
-          "player_name": "Dale Ellis",
-          "similarity_score": 45.9,
+          "player_id": 192,
+          "player_name": "Dennis Scott",
+          "similarity_score": 46.2,
           "career_span": "1996-97 to 1999-00",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 1952,
-          "player_name": "Raja Bell",
-          "similarity_score": 46.7,
-          "career_span": "2000-01 to 2011-12",
+          "player_id": 202390,
+          "player_name": "Gary Neal",
+          "similarity_score": 46.4,
+          "career_span": "2010-11 to 2016-17",
+          "position_group": "W",
+          "role": "Perimeter Specialist"
+        },
+        {
+          "player_id": 209,
+          "player_name": "Dell Curry",
+          "similarity_score": 46.2,
+          "career_span": "1996-97 to 2001-02",
           "position_group": "W",
           "role": "Perimeter Specialist"
         }
@@ -1927,7 +1927,7 @@
         {
           "player_id": 202691,
           "player_name": "Klay Thompson",
-          "similarity_score": 51.5,
+          "similarity_score": 54.7,
           "career_span": "2011-12 to 2026-27",
           "position_group": "W",
           "role": "Designated Scorer"
@@ -1935,23 +1935,23 @@
         {
           "player_id": 203952,
           "player_name": "Andrew Wiggins",
-          "similarity_score": 46.1,
+          "similarity_score": 52.5,
           "career_span": "2014-15 to 2026-27",
           "position_group": "W",
           "role": "Rim Attacker"
         },
         {
-          "player_id": 2034,
-          "player_name": "Mike Miller",
-          "similarity_score": 48.2,
-          "career_span": "2000-01 to 2016-17",
+          "player_id": 1628969,
+          "player_name": "Mikal Bridges",
+          "similarity_score": 43.5,
+          "career_span": "2018-19 to 2026-27",
           "position_group": "W",
-          "role": "Secondary Creator"
+          "role": "Rim Attacker"
         },
         {
           "player_id": 445,
           "player_name": "Wesley Person",
-          "similarity_score": 54.9,
+          "similarity_score": 55.5,
           "career_span": "1996-97 to 2004-05",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -2031,7 +2031,7 @@
         {
           "player_id": 203933,
           "player_name": "T.J. Warren",
-          "similarity_score": 70.0,
+          "similarity_score": 64.5,
           "career_span": "2014-15 to 2023-24",
           "position_group": "W",
           "role": "Rim Attacker"
@@ -2039,7 +2039,7 @@
         {
           "player_id": 2572,
           "player_name": "Josh Howard",
-          "similarity_score": 56.7,
+          "similarity_score": 56.8,
           "career_span": "2003-04 to 2012-13",
           "position_group": "W",
           "role": "Rim Attacker"
@@ -2055,7 +2055,7 @@
         {
           "player_id": 1629060,
           "player_name": "Rui Hachimura",
-          "similarity_score": 39.9,
+          "similarity_score": 37.5,
           "career_span": "2019-20 to 2026-27",
           "position_group": "W",
           "role": "Rim Attacker"
@@ -2135,7 +2135,7 @@
         {
           "player_id": 201171,
           "player_name": "Carl Landry",
-          "similarity_score": 71.7,
+          "similarity_score": 69.0,
           "career_span": "2007-08 to 2015-16",
           "position_group": "W",
           "role": "Rim Attacker"
@@ -2143,24 +2143,24 @@
         {
           "player_id": 693,
           "player_name": "Joe Smith",
-          "similarity_score": 63.0,
+          "similarity_score": 60.6,
           "career_span": "1996-97 to 2010-11",
           "position_group": "W",
           "role": "Interior Presence"
         },
         {
-          "player_id": 101138,
-          "player_name": "Brandon Bass",
-          "similarity_score": 64.3,
-          "career_span": "2005-06 to 2016-17",
+          "player_id": 970,
+          "player_name": "Othella Harrington",
+          "similarity_score": 70.3,
+          "career_span": "1996-97 to 2007-08",
           "position_group": "W",
           "role": "Rim Attacker"
         },
         {
-          "player_id": 101124,
-          "player_name": "Hakim Warrick",
-          "similarity_score": 63.0,
-          "career_span": "2005-06 to 2012-13",
+          "player_id": 101138,
+          "player_name": "Brandon Bass",
+          "similarity_score": 62.1,
+          "career_span": "2005-06 to 2016-17",
           "position_group": "W",
           "role": "Rim Attacker"
         }
@@ -2237,17 +2237,17 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 101114,
-          "player_name": "Deron Williams",
-          "similarity_score": 44.1,
-          "career_span": "2005-06 to 2016-17",
+          "player_id": 1628973,
+          "player_name": "Jalen Brunson",
+          "similarity_score": 39.9,
+          "career_span": "2018-19 to 2026-27",
           "position_group": "W",
           "role": "Playmaker"
         },
         {
           "player_id": 2225,
           "player_name": "Tony Parker",
-          "similarity_score": 45.9,
+          "similarity_score": 41.1,
           "career_span": "2001-02 to 2018-19",
           "position_group": "W",
           "role": "Playmaker"
@@ -2263,7 +2263,7 @@
         {
           "player_id": 2734,
           "player_name": "Devin Harris",
-          "similarity_score": 49.5,
+          "similarity_score": 49.4,
           "career_span": "2004-05 to 2018-19",
           "position_group": "W",
           "role": "Playmaker"
@@ -2343,7 +2343,7 @@
         {
           "player_id": 1629130,
           "player_name": "Duncan Robinson",
-          "similarity_score": 67.6,
+          "similarity_score": 62.9,
           "career_span": "2018-19 to 2026-27",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -2351,7 +2351,7 @@
         {
           "player_id": 200755,
           "player_name": "JJ Redick",
-          "similarity_score": 54.8,
+          "similarity_score": 55.1,
           "career_span": "2006-07 to 2020-21",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -2359,7 +2359,7 @@
         {
           "player_id": 203925,
           "player_name": "Joe Harris",
-          "similarity_score": 60.2,
+          "similarity_score": 60.6,
           "career_span": "2014-15 to 2023-24",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -2367,7 +2367,7 @@
         {
           "player_id": 202083,
           "player_name": "Wesley Matthews",
-          "similarity_score": 54.9,
+          "similarity_score": 55.2,
           "career_span": "2009-10 to 2023-24",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -2445,34 +2445,34 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 349,
-          "player_name": "Mark Jackson",
-          "similarity_score": 72.1,
-          "career_span": "1996-97 to 2003-04",
+          "player_id": 1710,
+          "player_name": "Mike Bibby",
+          "similarity_score": 60.2,
+          "career_span": "1998-99 to 2011-12",
           "position_group": "W",
           "role": "Playmaker"
         },
         {
-          "player_id": 1710,
-          "player_name": "Mike Bibby",
-          "similarity_score": 54.1,
-          "career_span": "1998-99 to 2011-12",
+          "player_id": 1629614,
+          "player_name": "Andrew Nembhard",
+          "similarity_score": 57.7,
+          "career_span": "2022-23 to 2026-27",
+          "position_group": "W",
+          "role": "Playmaker"
+        },
+        {
+          "player_id": 201144,
+          "player_name": "Mike Conley",
+          "similarity_score": 49.1,
+          "career_span": "2007-08 to 2026-27",
           "position_group": "W",
           "role": "Playmaker"
         },
         {
           "player_id": 1891,
           "player_name": "Jason Terry",
-          "similarity_score": 47.8,
+          "similarity_score": 49.9,
           "career_span": "1999-00 to 2017-18",
-          "position_group": "W",
-          "role": "Secondary Creator"
-        },
-        {
-          "player_id": 2571,
-          "player_name": "Leandro Barbosa",
-          "similarity_score": 52.0,
-          "career_span": "2003-04 to 2016-17",
           "position_group": "W",
           "role": "Secondary Creator"
         }
@@ -2551,32 +2551,32 @@
         {
           "player_id": 1629631,
           "player_name": "De'Andre Hunter",
-          "similarity_score": 65.6,
+          "similarity_score": 63.0,
           "career_span": "2019-20 to 2026-27",
           "position_group": "W",
           "role": "Rim Attacker"
         },
         {
-          "player_id": 1628415,
-          "player_name": "Dillon Brooks",
-          "similarity_score": 58.6,
-          "career_span": "2017-18 to 2026-27",
+          "player_id": 203501,
+          "player_name": "Tim Hardaway Jr.",
+          "similarity_score": 58.8,
+          "career_span": "2013-14 to 2026-27",
           "position_group": "W",
-          "role": "Rim Attacker"
+          "role": "Perimeter Specialist"
         },
         {
           "player_id": 202694,
           "player_name": "Marcus Morris Sr.",
-          "similarity_score": 62.6,
+          "similarity_score": 60.1,
           "career_span": "2011-12 to 2023-24",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 2050,
-          "player_name": "Morris Peterson",
-          "similarity_score": 66.0,
-          "career_span": "2000-01 to 2010-11",
+          "player_id": 201156,
+          "player_name": "Nick Young",
+          "similarity_score": 61.7,
+          "career_span": "2007-08 to 2018-19",
           "position_group": "W",
           "role": "Perimeter Specialist"
         }
@@ -2655,34 +2655,34 @@
         {
           "player_id": 1630180,
           "player_name": "Saddiq Bey",
-          "similarity_score": 34.4,
+          "similarity_score": 34.7,
           "career_span": "2020-21 to 2026-27",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 978,
-          "player_name": "Peja Stojakovic",
-          "similarity_score": 28.0,
-          "career_span": "1998-99 to 2010-11",
-          "position_group": "W",
-          "role": "Designated Scorer"
-        },
-        {
-          "player_id": 202718,
-          "player_name": "Chandler Parsons",
-          "similarity_score": 29.4,
-          "career_span": "2011-12 to 2019-20",
+          "player_id": 201568,
+          "player_name": "Danilo Gallinari",
+          "similarity_score": 29.6,
+          "career_span": "2008-09 to 2023-24",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
           "player_id": 202694,
           "player_name": "Marcus Morris Sr.",
-          "similarity_score": 32.6,
+          "similarity_score": 32.9,
           "career_span": "2011-12 to 2023-24",
           "position_group": "W",
           "role": "Perimeter Specialist"
+        },
+        {
+          "player_id": 203084,
+          "player_name": "Harrison Barnes",
+          "similarity_score": 29.8,
+          "career_span": "2012-13 to 2026-27",
+          "position_group": "W",
+          "role": "Rim Attacker"
         }
       ],
       "raw_stats": {
@@ -2759,7 +2759,7 @@
         {
           "player_id": 1630166,
           "player_name": "Deni Avdija",
-          "similarity_score": 47.2,
+          "similarity_score": 47.3,
           "career_span": "2020-21 to 2026-27",
           "position_group": "W",
           "role": "Secondary Creator"
@@ -2775,18 +2775,18 @@
         {
           "player_id": 203932,
           "player_name": "Aaron Gordon",
-          "similarity_score": 50.3,
+          "similarity_score": 47.1,
           "career_span": "2014-15 to 2026-27",
           "position_group": "W",
           "role": "Secondary Creator"
         },
         {
-          "player_id": 1630228,
-          "player_name": "Jonathan Kuminga",
-          "similarity_score": 48.0,
-          "career_span": "2021-22 to 2026-27",
+          "player_id": 2449,
+          "player_name": "Luis Scola",
+          "similarity_score": 47.3,
+          "career_span": "2007-08 to 2016-17",
           "position_group": "W",
-          "role": "Rim Attacker"
+          "role": "Interior Presence"
         }
       ],
       "raw_stats": {
@@ -2863,34 +2863,34 @@
         {
           "player_id": 203994,
           "player_name": "Jusuf Nurki\u0107",
-          "similarity_score": 70.1,
+          "similarity_score": 70.6,
           "career_span": "2014-15 to 2026-27",
           "position_group": "W",
           "role": "Secondary Creator"
         },
         {
+          "player_id": 1628386,
+          "player_name": "Jarrett Allen",
+          "similarity_score": 66.4,
+          "career_span": "2017-18 to 2026-27",
+          "position_group": "W",
+          "role": "Rim Attacker"
+        },
+        {
           "player_id": 1627751,
           "player_name": "Jakob Poeltl",
-          "similarity_score": 81.6,
+          "similarity_score": 81.9,
           "career_span": "2016-17 to 2026-27",
           "position_group": "W",
           "role": "Interior Presence"
         },
         {
-          "player_id": 1630168,
-          "player_name": "Onyeka Okongwu",
-          "similarity_score": 70.2,
-          "career_span": "2020-21 to 2026-27",
+          "player_id": 203991,
+          "player_name": "Clint Capela",
+          "similarity_score": 66.4,
+          "career_span": "2014-15 to 2026-27",
           "position_group": "W",
           "role": "Interior Presence"
-        },
-        {
-          "player_id": 2403,
-          "player_name": "Nene",
-          "similarity_score": 70.0,
-          "career_span": "2002-03 to 2018-19",
-          "position_group": "W",
-          "role": "Rim Attacker"
         }
       ],
       "raw_stats": {
@@ -2967,7 +2967,7 @@
         {
           "player_id": 1629628,
           "player_name": "RJ Barrett",
-          "similarity_score": 63.9,
+          "similarity_score": 60.1,
           "career_span": "2019-20 to 2026-27",
           "position_group": "W",
           "role": "Designated Scorer"
@@ -2975,7 +2975,7 @@
         {
           "player_id": 200750,
           "player_name": "Brandon Roy",
-          "similarity_score": 57.2,
+          "similarity_score": 56.2,
           "career_span": "2006-07 to 2012-13",
           "position_group": "W",
           "role": "Secondary Creator"
@@ -2983,7 +2983,7 @@
         {
           "player_id": 201942,
           "player_name": "DeMar DeRozan",
-          "similarity_score": 54.7,
+          "similarity_score": 54.0,
           "career_span": "2009-10 to 2026-27",
           "position_group": "W",
           "role": "Secondary Creator"
@@ -2991,7 +2991,7 @@
         {
           "player_id": 203915,
           "player_name": "Spencer Dinwiddie",
-          "similarity_score": 62.1,
+          "similarity_score": 62.0,
           "career_span": "2014-15 to 2024-25",
           "position_group": "W",
           "role": "Playmaker"
@@ -3071,31 +3071,31 @@
         {
           "player_id": 202682,
           "player_name": "Derrick Williams",
-          "similarity_score": 57.4,
+          "similarity_score": 55.1,
           "career_span": "2011-12 to 2017-18",
-          "position_group": "W",
-          "role": "Rim Attacker"
-        },
-        {
-          "player_id": 201154,
-          "player_name": "Al Thornton",
-          "similarity_score": 40.7,
-          "career_span": "2007-08 to 2010-11",
           "position_group": "W",
           "role": "Rim Attacker"
         },
         {
           "player_id": 201145,
           "player_name": "Jeff Green",
-          "similarity_score": 36.2,
+          "similarity_score": 38.2,
           "career_span": "2007-08 to 2025-26",
+          "position_group": "W",
+          "role": "Rim Attacker"
+        },
+        {
+          "player_id": 201154,
+          "player_name": "Al Thornton",
+          "similarity_score": 38.2,
+          "career_span": "2007-08 to 2010-11",
           "position_group": "W",
           "role": "Rim Attacker"
         },
         {
           "player_id": 201171,
           "player_name": "Carl Landry",
-          "similarity_score": 38.3,
+          "similarity_score": 39.4,
           "career_span": "2007-08 to 2015-16",
           "position_group": "W",
           "role": "Rim Attacker"
@@ -3173,17 +3173,25 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 168,
-          "player_name": "Chris Mills",
-          "similarity_score": 47.5,
-          "career_span": "1996-97 to 2002-03",
+          "player_id": 361,
+          "player_name": "Clifford Robinson",
+          "similarity_score": 45.3,
+          "career_span": "1996-97 to 2006-07",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
+          "player_id": 1723,
+          "player_name": "Matt Harpring",
+          "similarity_score": 45.6,
+          "career_span": "1998-99 to 2008-09",
+          "position_group": "W",
+          "role": "Rim Attacker"
+        },
+        {
           "player_id": 2250,
           "player_name": "Bobby Simmons",
-          "similarity_score": 54.3,
+          "similarity_score": 51.7,
           "career_span": "2001-02 to 2011-12",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -3191,18 +3199,10 @@
         {
           "player_id": 101155,
           "player_name": "Ryan Gomes",
-          "similarity_score": 48.0,
+          "similarity_score": 45.8,
           "career_span": "2005-06 to 2013-14",
           "position_group": "W",
           "role": "Defensive Specialist"
-        },
-        {
-          "player_id": 1838,
-          "player_name": "Tyrone Nesby",
-          "similarity_score": 49.0,
-          "career_span": "1998-99 to 2001-02",
-          "position_group": "W",
-          "role": "Perimeter Specialist"
         }
       ],
       "raw_stats": {
@@ -3279,7 +3279,7 @@
         {
           "player_id": 1630529,
           "player_name": "Herbert Jones",
-          "similarity_score": 69.1,
+          "similarity_score": 67.8,
           "career_span": "2021-22 to 2026-27",
           "position_group": "W",
           "role": "Defensive Specialist"
@@ -3287,23 +3287,23 @@
         {
           "player_id": 1630183,
           "player_name": "Jaden McDaniels",
-          "similarity_score": 59.3,
+          "similarity_score": 58.8,
           "career_span": "2020-21 to 2026-27",
           "position_group": "W",
           "role": "Defensive Specialist"
         },
         {
-          "player_id": 1626181,
-          "player_name": "Norman Powell",
-          "similarity_score": 46.4,
-          "career_span": "2015-16 to 2026-27",
+          "player_id": 2735,
+          "player_name": "Josh Childress",
+          "similarity_score": 59.0,
+          "career_span": "2004-05 to 2013-14",
           "position_group": "W",
-          "role": "Designated Scorer"
+          "role": "Defensive Specialist"
         },
         {
           "player_id": 203490,
           "player_name": "Otto Porter Jr.",
-          "similarity_score": 48.0,
+          "similarity_score": 47.9,
           "career_span": "2013-14 to 2023-24",
           "position_group": "W",
           "role": "Rim Attacker"
@@ -3381,36 +3381,36 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 2419,
-          "player_name": "Tayshaun Prince",
-          "similarity_score": 57.2,
-          "career_span": "2002-03 to 2015-16",
+          "player_id": 1628398,
+          "player_name": "Kyle Kuzma",
+          "similarity_score": 43.6,
+          "career_span": "2017-18 to 2026-27",
           "position_group": "W",
-          "role": "Defensive Specialist"
+          "role": "Rim Attacker"
         },
         {
           "player_id": 1630180,
           "player_name": "Saddiq Bey",
-          "similarity_score": 47.9,
+          "similarity_score": 47.3,
           "career_span": "2020-21 to 2026-27",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 2045,
-          "player_name": "Hedo Turkoglu",
-          "similarity_score": 50.4,
-          "career_span": "2000-01 to 2014-15",
+          "player_id": 2419,
+          "player_name": "Tayshaun Prince",
+          "similarity_score": 49.5,
+          "career_span": "2002-03 to 2015-16",
           "position_group": "W",
-          "role": "Secondary Creator"
+          "role": "Defensive Specialist"
         },
         {
-          "player_id": 201945,
-          "player_name": "Gerald Henderson",
-          "similarity_score": 46.4,
-          "career_span": "2009-10 to 2016-17",
+          "player_id": 2034,
+          "player_name": "Mike Miller",
+          "similarity_score": 47.2,
+          "career_span": "2000-01 to 2016-17",
           "position_group": "W",
-          "role": "Rim Attacker"
+          "role": "Secondary Creator"
         }
       ],
       "raw_stats": {
@@ -3485,36 +3485,36 @@
       "pick": null,
       "similar_nba_players": [
         {
+          "player_id": 1630200,
+          "player_name": "Tre Jones",
+          "similarity_score": 50.6,
+          "career_span": "2020-21 to 2026-27",
+          "position_group": "W",
+          "role": "Playmaker"
+        },
+        {
+          "player_id": 203935,
+          "player_name": "Marcus Smart",
+          "similarity_score": 50.6,
+          "career_span": "2014-15 to 2026-27",
+          "position_group": "W",
+          "role": "Playmaker"
+        },
+        {
           "player_id": 1500,
           "player_name": "Ron Mercer",
-          "similarity_score": 52.3,
+          "similarity_score": 49.4,
           "career_span": "1997-98 to 2004-05",
           "position_group": "W",
           "role": "Rim Attacker"
         },
         {
-          "player_id": 202323,
-          "player_name": "Evan Turner",
-          "similarity_score": 50.2,
-          "career_span": "2010-11 to 2019-20",
+          "player_id": 907,
+          "player_name": "Malik Sealy",
+          "similarity_score": 55.5,
+          "career_span": "1996-97 to 1999-00",
           "position_group": "W",
-          "role": "Secondary Creator"
-        },
-        {
-          "player_id": 1901,
-          "player_name": "Dion Glover",
-          "similarity_score": 60.6,
-          "career_span": "1999-00 to 2004-05",
-          "position_group": "W",
-          "role": "Perimeter Specialist"
-        },
-        {
-          "player_id": 2422,
-          "player_name": "John Salmons",
-          "similarity_score": 48.2,
-          "career_span": "2002-03 to 2014-15",
-          "position_group": "W",
-          "role": "Perimeter Specialist"
+          "role": "Rim Attacker"
         }
       ],
       "raw_stats": {
@@ -3591,31 +3591,31 @@
         {
           "player_id": 1496,
           "player_name": "Keith Van Horn",
-          "similarity_score": 48.5,
+          "similarity_score": 49.9,
           "career_span": "1997-98 to 2005-06",
           "position_group": "W",
           "role": "Designated Scorer"
         },
         {
-          "player_id": 201568,
-          "player_name": "Danilo Gallinari",
-          "similarity_score": 42.9,
-          "career_span": "2008-09 to 2023-24",
+          "player_id": 1501,
+          "player_name": "Tim Thomas",
+          "similarity_score": 49.1,
+          "career_span": "1997-98 to 2009-10",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 1501,
-          "player_name": "Tim Thomas",
-          "similarity_score": 48.9,
-          "career_span": "1997-98 to 2009-10",
+          "player_id": 2399,
+          "player_name": "Mike Dunleavy",
+          "similarity_score": 43.2,
+          "career_span": "2002-03 to 2016-17",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
           "player_id": 201583,
           "player_name": "Ryan Anderson",
-          "similarity_score": 44.0,
+          "similarity_score": 44.1,
           "career_span": "2008-09 to 2019-20",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -3693,34 +3693,34 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 779,
-          "player_name": "Glen Rice",
-          "similarity_score": 27.1,
-          "career_span": "1996-97 to 2003-04",
-          "position_group": "W",
-          "role": "Designated Scorer"
-        },
-        {
           "player_id": 2574,
           "player_name": "Jason Kapono",
-          "similarity_score": 56.2,
+          "similarity_score": 56.7,
           "career_span": "2003-04 to 2011-12",
-          "position_group": "W",
-          "role": "Perimeter Specialist"
-        },
-        {
-          "player_id": 93,
-          "player_name": "Hubert Davis",
-          "similarity_score": 45.6,
-          "career_span": "1996-97 to 2003-04",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
           "player_id": 1628382,
           "player_name": "Justin Jackson",
-          "similarity_score": 50.6,
+          "similarity_score": 50.7,
           "career_span": "2017-18 to 2023-24",
+          "position_group": "W",
+          "role": "Perimeter Specialist"
+        },
+        {
+          "player_id": 1727,
+          "player_name": "Pat Garrity",
+          "similarity_score": 36.5,
+          "career_span": "1998-99 to 2007-08",
+          "position_group": "W",
+          "role": "Perimeter Specialist"
+        },
+        {
+          "player_id": 203584,
+          "player_name": "Troy Daniels",
+          "similarity_score": 46.0,
+          "career_span": "2013-14 to 2019-20",
           "position_group": "W",
           "role": "Perimeter Specialist"
         }
@@ -3797,36 +3797,36 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 686,
-          "player_name": "Antonio McDyess",
-          "similarity_score": 43.6,
-          "career_span": "1996-97 to 2010-11",
+          "player_id": 1626167,
+          "player_name": "Myles Turner",
+          "similarity_score": 39.6,
+          "career_span": "2015-16 to 2026-27",
           "position_group": "W",
-          "role": "Interior Presence"
-        },
-        {
-          "player_id": 200794,
-          "player_name": "Paul Millsap",
-          "similarity_score": 37.4,
-          "career_span": "2006-07 to 2021-22",
-          "position_group": "W",
-          "role": "Interior Presence"
+          "role": "Rim Attacker"
         },
         {
           "player_id": 203093,
           "player_name": "Terrence Jones",
-          "similarity_score": 45.7,
+          "similarity_score": 48.9,
           "career_span": "2012-13 to 2018-19",
           "position_group": "W",
           "role": "Rim Attacker"
         },
         {
-          "player_id": 2211,
-          "player_name": "Troy Murphy",
-          "similarity_score": 35.3,
-          "career_span": "2001-02 to 2012-13",
+          "player_id": 923,
+          "player_name": "Donyell Marshall",
+          "similarity_score": 40.0,
+          "career_span": "1996-97 to 2008-09",
           "position_group": "W",
-          "role": "Rim Attacker"
+          "role": "Perimeter Specialist"
+        },
+        {
+          "player_id": 686,
+          "player_name": "Antonio McDyess",
+          "similarity_score": 39.5,
+          "career_span": "1996-97 to 2010-11",
+          "position_group": "W",
+          "role": "Interior Presence"
         }
       ],
       "raw_stats": {
@@ -3901,36 +3901,36 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 2744,
-          "player_name": "Al Jefferson",
-          "similarity_score": 24.0,
-          "career_span": "2004-05 to 2017-18",
+          "player_id": 2405,
+          "player_name": "Amar'e Stoudemire",
+          "similarity_score": 23.8,
+          "career_span": "2002-03 to 2015-16",
+          "position_group": "W",
+          "role": "Designated Scorer"
+        },
+        {
+          "player_id": 1882,
+          "player_name": "Elton Brand",
+          "similarity_score": 23.8,
+          "career_span": "1999-00 to 2015-16",
           "position_group": "W",
           "role": "Designated Scorer"
         },
         {
           "player_id": 980,
           "player_name": "Zydrunas Ilgauskas",
-          "similarity_score": 27.1,
+          "similarity_score": 26.9,
           "career_span": "1997-98 to 2010-11",
           "position_group": "W",
           "role": "Interior Presence"
         },
         {
-          "player_id": 22,
-          "player_name": "Rik Smits",
-          "similarity_score": 25.7,
-          "career_span": "1996-97 to 1999-00",
+          "player_id": 202685,
+          "player_name": "Jonas Valan\u010di\u016bnas",
+          "similarity_score": 23.8,
+          "career_span": "2012-13 to 2025-26",
           "position_group": "W",
-          "role": "Designated Scorer"
-        },
-        {
-          "player_id": 201572,
-          "player_name": "Brook Lopez",
-          "similarity_score": 24.0,
-          "career_span": "2008-09 to 2026-27",
-          "position_group": "W",
-          "role": "Rim Attacker"
+          "role": "Interior Presence"
         }
       ],
       "raw_stats": {
@@ -4005,35 +4005,35 @@
       "pick": null,
       "similar_nba_players": [
         {
+          "player_id": 1627742,
+          "player_name": "Brandon Ingram",
+          "similarity_score": 44.3,
+          "career_span": "2016-17 to 2026-27",
+          "position_group": "W",
+          "role": "Secondary Creator"
+        },
+        {
           "player_id": 201942,
           "player_name": "DeMar DeRozan",
-          "similarity_score": 38.3,
+          "similarity_score": 39.1,
           "career_span": "2009-10 to 2026-27",
+          "position_group": "W",
+          "role": "Secondary Creator"
+        },
+        {
+          "player_id": 203468,
+          "player_name": "CJ McCollum",
+          "similarity_score": 39.1,
+          "career_span": "2013-14 to 2026-27",
           "position_group": "W",
           "role": "Secondary Creator"
         },
         {
           "player_id": 1641731,
           "player_name": "Bilal Coulibaly",
-          "similarity_score": 48.8,
+          "similarity_score": 48.1,
           "career_span": "2023-24 to 2026-27",
           "position_group": "G",
-          "role": "Defensive Specialist"
-        },
-        {
-          "player_id": 1630183,
-          "player_name": "Jaden McDaniels",
-          "similarity_score": 44.1,
-          "career_span": "2020-21 to 2026-27",
-          "position_group": "W",
-          "role": "Defensive Specialist"
-        },
-        {
-          "player_id": 2735,
-          "player_name": "Josh Childress",
-          "similarity_score": 42.7,
-          "career_span": "2004-05 to 2013-14",
-          "position_group": "W",
           "role": "Defensive Specialist"
         }
       ],
@@ -4109,28 +4109,28 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 406,
-          "player_name": "Shaquille O'Neal",
+          "player_id": 708,
+          "player_name": "Kevin Garnett",
           "similarity_score": 17.1,
-          "career_span": "1996-97 to 2010-11",
+          "career_span": "1996-97 to 2015-16",
+          "position_group": "W",
+          "role": "Secondary Creator"
+        },
+        {
+          "player_id": 431,
+          "player_name": "Shawn Kemp",
+          "similarity_score": 18.4,
+          "career_span": "1996-97 to 2002-03",
           "position_group": "W",
           "role": "Designated Scorer"
         },
         {
-          "player_id": 202326,
-          "player_name": "DeMarcus Cousins",
-          "similarity_score": 17.1,
-          "career_span": "2010-11 to 2021-22",
+          "player_id": 201572,
+          "player_name": "Brook Lopez",
+          "similarity_score": 18.7,
+          "career_span": "2008-09 to 2026-27",
           "position_group": "W",
-          "role": "Designated Scorer"
-        },
-        {
-          "player_id": 202696,
-          "player_name": "Nikola Vu\u010devi\u0107",
-          "similarity_score": 17.1,
-          "career_span": "2011-12 to 2026-27",
-          "position_group": "W",
-          "role": "Interior Presence"
+          "role": "Rim Attacker"
         },
         {
           "player_id": 717,
@@ -4213,34 +4213,34 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 1715,
-          "player_name": "Jason Williams",
-          "similarity_score": 63.1,
-          "career_span": "1998-99 to 2010-11",
+          "player_id": 202688,
+          "player_name": "Brandon Knight",
+          "similarity_score": 53.7,
+          "career_span": "2011-12 to 2021-22",
           "position_group": "W",
-          "role": "Playmaker"
+          "role": "Secondary Creator"
         },
         {
-          "player_id": 203471,
-          "player_name": "Dennis Schr\u00f6der",
-          "similarity_score": 53.0,
-          "career_span": "2013-14 to 2026-27",
+          "player_id": 1715,
+          "player_name": "Jason Williams",
+          "similarity_score": 51.1,
+          "career_span": "1998-99 to 2010-11",
           "position_group": "W",
           "role": "Playmaker"
         },
         {
           "player_id": 1607,
           "player_name": "Troy Hudson",
-          "similarity_score": 63.0,
+          "similarity_score": 58.4,
           "career_span": "1997-98 to 2007-08",
           "position_group": "W",
           "role": "Playmaker"
         },
         {
-          "player_id": 1628420,
-          "player_name": "Monte Morris",
-          "similarity_score": 57.3,
-          "career_span": "2017-18 to 2025-26",
+          "player_id": 203504,
+          "player_name": "Trey Burke",
+          "similarity_score": 52.7,
+          "career_span": "2013-14 to 2021-22",
           "position_group": "W",
           "role": "Playmaker"
         }
@@ -4319,16 +4319,16 @@
         {
           "player_id": 1495,
           "player_name": "Tim Duncan",
-          "similarity_score": 73.0,
+          "similarity_score": 74.8,
           "career_span": "1997-98 to 2015-16",
           "position_group": "W",
           "role": "Designated Scorer"
         },
         {
-          "player_id": 1626157,
-          "player_name": "Karl-Anthony Towns",
-          "similarity_score": 62.1,
-          "career_span": "2015-16 to 2026-27",
+          "player_id": 203076,
+          "player_name": "Anthony Davis",
+          "similarity_score": 60.9,
+          "career_span": "2012-13 to 2026-27",
           "position_group": "W",
           "role": "Designated Scorer"
         },
@@ -4343,7 +4343,7 @@
         {
           "player_id": 201188,
           "player_name": "Marc Gasol",
-          "similarity_score": 71.3,
+          "similarity_score": 63.5,
           "career_span": "2008-09 to 2020-21",
           "position_group": "W",
           "role": "Secondary Creator"
@@ -4423,7 +4423,7 @@
         {
           "player_id": 203471,
           "player_name": "Dennis Schr\u00f6der",
-          "similarity_score": 63.0,
+          "similarity_score": 54.9,
           "career_span": "2013-14 to 2026-27",
           "position_group": "W",
           "role": "Playmaker"
@@ -4431,24 +4431,24 @@
         {
           "player_id": 202688,
           "player_name": "Brandon Knight",
-          "similarity_score": 54.1,
+          "similarity_score": 54.9,
           "career_span": "2011-12 to 2021-22",
           "position_group": "W",
           "role": "Secondary Creator"
         },
         {
-          "player_id": 353,
-          "player_name": "Darrell Armstrong",
-          "similarity_score": 55.4,
-          "career_span": "1996-97 to 2007-08",
+          "player_id": 1607,
+          "player_name": "Troy Hudson",
+          "similarity_score": 58.0,
+          "career_span": "1997-98 to 2007-08",
           "position_group": "W",
           "role": "Playmaker"
         },
         {
-          "player_id": 1607,
-          "player_name": "Troy Hudson",
-          "similarity_score": 60.3,
-          "career_span": "1997-98 to 2007-08",
+          "player_id": 2229,
+          "player_name": "Mike James",
+          "similarity_score": 52.3,
+          "career_span": "2001-02 to 2013-14",
           "position_group": "W",
           "role": "Playmaker"
         }
@@ -4525,33 +4525,33 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 1630174,
-          "player_name": "Aaron Nesmith",
-          "similarity_score": 35.5,
-          "career_span": "2020-21 to 2026-27",
+          "player_id": 1641739,
+          "player_name": "Toumani Camara",
+          "similarity_score": 40.2,
+          "career_span": "2023-24 to 2026-27",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
           "player_id": 101235,
           "player_name": "Kelenna Azubuike",
-          "similarity_score": 33.9,
+          "similarity_score": 32.7,
           "career_span": "2006-07 to 2011-12",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 1629652,
-          "player_name": "Luguentz Dort",
-          "similarity_score": 30.6,
-          "career_span": "2019-20 to 2026-27",
+          "player_id": 1630174,
+          "player_name": "Aaron Nesmith",
+          "similarity_score": 33.9,
+          "career_span": "2020-21 to 2026-27",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
           "player_id": 201980,
           "player_name": "Danny Green",
-          "similarity_score": 31.9,
+          "similarity_score": 32.7,
           "career_span": "2009-10 to 2023-24",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -4629,10 +4629,26 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 1628963,
-          "player_name": "Marvin Bagley III",
-          "similarity_score": 52.1,
-          "career_span": "2018-19 to 2026-27",
+          "player_id": 213,
+          "player_name": "Antonio Davis",
+          "similarity_score": 52.6,
+          "career_span": "1996-97 to 2005-06",
+          "position_group": "W",
+          "role": "Interior Presence"
+        },
+        {
+          "player_id": 693,
+          "player_name": "Joe Smith",
+          "similarity_score": 52.7,
+          "career_span": "1996-97 to 2010-11",
+          "position_group": "W",
+          "role": "Interior Presence"
+        },
+        {
+          "player_id": 201959,
+          "player_name": "Taj Gibson",
+          "similarity_score": 62.5,
+          "career_span": "2009-10 to 2025-26",
           "position_group": "W",
           "role": "Interior Presence"
         },
@@ -4641,22 +4657,6 @@
           "player_name": "Richaun Holmes",
           "similarity_score": 60.0,
           "career_span": "2015-16 to 2024-25",
-          "position_group": "W",
-          "role": "Interior Presence"
-        },
-        {
-          "player_id": 201959,
-          "player_name": "Taj Gibson",
-          "similarity_score": 57.2,
-          "career_span": "2009-10 to 2025-26",
-          "position_group": "W",
-          "role": "Interior Presence"
-        },
-        {
-          "player_id": 2404,
-          "player_name": "Chris Wilcox",
-          "similarity_score": 54.0,
-          "career_span": "2002-03 to 2012-13",
           "position_group": "W",
           "role": "Interior Presence"
         }
@@ -4735,7 +4735,7 @@
         {
           "player_id": 1631095,
           "player_name": "Jabari Smith Jr.",
-          "similarity_score": 34.4,
+          "similarity_score": 34.2,
           "career_span": "2022-23 to 2026-27",
           "position_group": "W",
           "role": "Rim Attacker"
@@ -4743,26 +4743,26 @@
         {
           "player_id": 1629008,
           "player_name": "Michael Porter Jr.",
-          "similarity_score": 28.8,
+          "similarity_score": 28.3,
           "career_span": "2019-20 to 2026-27",
           "position_group": "W",
           "role": "Designated Scorer"
         },
         {
-          "player_id": 1626162,
-          "player_name": "Kelly Oubre Jr.",
-          "similarity_score": 27.9,
-          "career_span": "2015-16 to 2026-27",
+          "player_id": 203490,
+          "player_name": "Otto Porter Jr.",
+          "similarity_score": 27.7,
+          "career_span": "2013-14 to 2023-24",
           "position_group": "W",
           "role": "Rim Attacker"
         },
         {
-          "player_id": 2566,
-          "player_name": "Travis Outlaw",
-          "similarity_score": 26.6,
-          "career_span": "2003-04 to 2013-14",
+          "player_id": 2804,
+          "player_name": "Andres Nocioni",
+          "similarity_score": 26.4,
+          "career_span": "2004-05 to 2011-12",
           "position_group": "W",
-          "role": "Rim Attacker"
+          "role": "Perimeter Specialist"
         }
       ],
       "raw_stats": {
@@ -4839,7 +4839,7 @@
         {
           "player_id": 1626167,
           "player_name": "Myles Turner",
-          "similarity_score": 67.4,
+          "similarity_score": 61.2,
           "career_span": "2015-16 to 2026-27",
           "position_group": "W",
           "role": "Rim Attacker"
@@ -4847,7 +4847,7 @@
         {
           "player_id": 1711,
           "player_name": "Raef LaFrentz",
-          "similarity_score": 73.3,
+          "similarity_score": 66.7,
           "career_span": "1998-99 to 2007-08",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -4855,18 +4855,18 @@
         {
           "player_id": 201586,
           "player_name": "Serge Ibaka",
-          "similarity_score": 62.9,
+          "similarity_score": 58.2,
           "career_span": "2009-10 to 2022-23",
           "position_group": "W",
           "role": "Interior Presence"
         },
         {
-          "player_id": 203093,
-          "player_name": "Terrence Jones",
-          "similarity_score": 62.7,
-          "career_span": "2012-13 to 2018-19",
+          "player_id": 201959,
+          "player_name": "Taj Gibson",
+          "similarity_score": 58.0,
+          "career_span": "2009-10 to 2025-26",
           "position_group": "W",
-          "role": "Rim Attacker"
+          "role": "Interior Presence"
         }
       ],
       "raw_stats": {
@@ -4941,33 +4941,33 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 708,
-          "player_name": "Kevin Garnett",
-          "similarity_score": 41.9,
-          "career_span": "1996-97 to 2015-16",
-          "position_group": "W",
-          "role": "Secondary Creator"
-        },
-        {
-          "player_id": 1885,
-          "player_name": "Lamar Odom",
-          "similarity_score": 42.9,
-          "career_span": "1999-00 to 2012-13",
-          "position_group": "W",
-          "role": "Secondary Creator"
-        },
-        {
           "player_id": 201149,
           "player_name": "Joakim Noah",
-          "similarity_score": 51.9,
+          "similarity_score": 44.8,
           "career_span": "2007-08 to 2019-20",
+          "position_group": "W",
+          "role": "Secondary Creator"
+        },
+        {
+          "player_id": 948,
+          "player_name": "Marcus Camby",
+          "similarity_score": 39.5,
+          "career_span": "1996-97 to 2012-13",
+          "position_group": "W",
+          "role": "Defensive Specialist"
+        },
+        {
+          "player_id": 363,
+          "player_name": "Christian Laettner",
+          "similarity_score": 37.5,
+          "career_span": "1996-97 to 2004-05",
           "position_group": "W",
           "role": "Secondary Creator"
         },
         {
           "player_id": 203482,
           "player_name": "Kelly Olynyk",
-          "similarity_score": 43.3,
+          "similarity_score": 39.9,
           "career_span": "2013-14 to 2025-26",
           "position_group": "W",
           "role": "Secondary Creator"
@@ -5045,17 +5045,9 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 275,
-          "player_name": "Allan Houston",
-          "similarity_score": 53.3,
-          "career_span": "1996-97 to 2004-05",
-          "position_group": "W",
-          "role": "Designated Scorer"
-        },
-        {
           "player_id": 2037,
           "player_name": "Jamal Crawford",
-          "similarity_score": 57.1,
+          "similarity_score": 56.2,
           "career_span": "2000-01 to 2019-20",
           "position_group": "W",
           "role": "Secondary Creator"
@@ -5063,15 +5055,23 @@
         {
           "player_id": 202348,
           "player_name": "Jordan Crawford",
-          "similarity_score": 62.6,
+          "similarity_score": 62.7,
           "career_span": "2010-11 to 2017-18",
           "position_group": "W",
           "role": "Secondary Creator"
         },
         {
+          "player_id": 203095,
+          "player_name": "Evan Fournier",
+          "similarity_score": 55.0,
+          "career_span": "2012-13 to 2023-24",
+          "position_group": "W",
+          "role": "Perimeter Specialist"
+        },
+        {
           "player_id": 203085,
           "player_name": "Austin Rivers",
-          "similarity_score": 58.5,
+          "similarity_score": 57.1,
           "career_span": "2012-13 to 2022-23",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -5149,36 +5149,36 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 1629026,
-          "player_name": "Kenrich Williams",
-          "similarity_score": 58.1,
-          "career_span": "2018-19 to 2026-27",
-          "position_group": "W",
-          "role": "Defensive Specialist"
-        },
-        {
-          "player_id": 2568,
-          "player_name": "Carlos Delfino",
-          "similarity_score": 47.1,
-          "career_span": "2004-05 to 2012-13",
+          "player_id": 1641739,
+          "player_name": "Toumani Camara",
+          "similarity_score": 46.6,
+          "career_span": "2023-24 to 2026-27",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 1628997,
-          "player_name": "Caleb Martin",
-          "similarity_score": 47.2,
-          "career_span": "2019-20 to 2026-27",
+          "player_id": 1630529,
+          "player_name": "Herbert Jones",
+          "similarity_score": 46.7,
+          "career_span": "2021-22 to 2026-27",
           "position_group": "W",
           "role": "Defensive Specialist"
         },
         {
-          "player_id": 101123,
-          "player_name": "Gerald Green",
-          "similarity_score": 35.5,
-          "career_span": "2005-06 to 2018-19",
+          "player_id": 201960,
+          "player_name": "DeMarre Carroll",
+          "similarity_score": 46.6,
+          "career_span": "2009-10 to 2019-20",
           "position_group": "W",
           "role": "Perimeter Specialist"
+        },
+        {
+          "player_id": 202361,
+          "player_name": "Landry Fields",
+          "similarity_score": 46.6,
+          "career_span": "2010-11 to 2014-15",
+          "position_group": "W",
+          "role": "Defensive Specialist"
         }
       ],
       "raw_stats": {
@@ -5255,7 +5255,7 @@
         {
           "player_id": 203501,
           "player_name": "Tim Hardaway Jr.",
-          "similarity_score": 57.6,
+          "similarity_score": 60.3,
           "career_span": "2013-14 to 2026-27",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -5263,7 +5263,7 @@
         {
           "player_id": 1952,
           "player_name": "Raja Bell",
-          "similarity_score": 49.9,
+          "similarity_score": 54.7,
           "career_span": "2000-01 to 2011-12",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -5271,7 +5271,7 @@
         {
           "player_id": 201627,
           "player_name": "Anthony Morrow",
-          "similarity_score": 56.4,
+          "similarity_score": 59.8,
           "career_span": "2008-09 to 2016-17",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -5279,7 +5279,7 @@
         {
           "player_id": 201961,
           "player_name": "Wayne Ellington",
-          "similarity_score": 55.0,
+          "similarity_score": 55.6,
           "career_span": "2009-10 to 2021-22",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -5359,15 +5359,23 @@
         {
           "player_id": 469,
           "player_name": "Jamal Mashburn",
-          "similarity_score": 34.2,
+          "similarity_score": 36.6,
           "career_span": "1996-97 to 2003-04",
           "position_group": "W",
           "role": "Secondary Creator"
         },
         {
+          "player_id": 952,
+          "player_name": "Antoine Walker",
+          "similarity_score": 34.4,
+          "career_span": "1996-97 to 2007-08",
+          "position_group": "W",
+          "role": "Designated Scorer"
+        },
+        {
           "player_id": 2564,
           "player_name": "Boris Diaw",
-          "similarity_score": 41.2,
+          "similarity_score": 42.8,
           "career_span": "2003-04 to 2016-17",
           "position_group": "W",
           "role": "Secondary Creator"
@@ -5375,18 +5383,10 @@
         {
           "player_id": 436,
           "player_name": "Juwan Howard",
-          "similarity_score": 34.8,
+          "similarity_score": 35.9,
           "career_span": "1996-97 to 2012-13",
           "position_group": "W",
           "role": "Rim Attacker"
-        },
-        {
-          "player_id": 202323,
-          "player_name": "Evan Turner",
-          "similarity_score": 36.4,
-          "career_span": "2010-11 to 2019-20",
-          "position_group": "W",
-          "role": "Secondary Creator"
         }
       ],
       "raw_stats": {
@@ -5461,25 +5461,25 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 1740,
-          "player_name": "Rashard Lewis",
-          "similarity_score": 56.6,
-          "career_span": "1998-99 to 2013-14",
+          "player_id": 201587,
+          "player_name": "Nicolas Batum",
+          "similarity_score": 53.6,
+          "career_span": "2008-09 to 2025-26",
           "position_group": "W",
-          "role": "Perimeter Specialist"
+          "role": "Secondary Creator"
         },
         {
-          "player_id": 1641739,
-          "player_name": "Toumani Camara",
-          "similarity_score": 59.1,
-          "career_span": "2023-24 to 2026-27",
+          "player_id": 2399,
+          "player_name": "Mike Dunleavy",
+          "similarity_score": 52.5,
+          "career_span": "2002-03 to 2016-17",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
           "player_id": 203109,
           "player_name": "Jae Crowder",
-          "similarity_score": 64.5,
+          "similarity_score": 60.0,
           "career_span": "2012-13 to 2024-25",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -5487,7 +5487,7 @@
         {
           "player_id": 2203,
           "player_name": "Shane Battier",
-          "similarity_score": 56.6,
+          "similarity_score": 52.5,
           "career_span": "2001-02 to 2013-14",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -5567,34 +5567,34 @@
         {
           "player_id": 1627826,
           "player_name": "Ivica Zubac",
-          "similarity_score": 78.2,
+          "similarity_score": 74.1,
           "career_span": "2016-17 to 2026-27",
-          "position_group": "W",
-          "role": "Rim Attacker"
-        },
-        {
-          "player_id": 1628386,
-          "player_name": "Jarrett Allen",
-          "similarity_score": 63.4,
-          "career_span": "2017-18 to 2026-27",
           "position_group": "W",
           "role": "Rim Attacker"
         },
         {
           "player_id": 101162,
           "player_name": "Marcin Gortat",
-          "similarity_score": 60.9,
+          "similarity_score": 63.8,
           "career_span": "2007-08 to 2018-19",
           "position_group": "W",
           "role": "Interior Presence"
         },
         {
-          "player_id": 1626158,
-          "player_name": "Richaun Holmes",
-          "similarity_score": 63.4,
-          "career_span": "2015-16 to 2024-25",
+          "player_id": 202684,
+          "player_name": "Tristan Thompson",
+          "similarity_score": 62.5,
+          "career_span": "2011-12 to 2024-25",
           "position_group": "W",
           "role": "Interior Presence"
+        },
+        {
+          "player_id": 2199,
+          "player_name": "Tyson Chandler",
+          "similarity_score": 61.0,
+          "career_span": "2001-02 to 2019-20",
+          "position_group": "W",
+          "role": "Defensive Specialist"
         }
       ],
       "raw_stats": {
@@ -5669,33 +5669,33 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 296,
-          "player_name": "Rick Fox",
-          "similarity_score": 57.7,
-          "career_span": "1996-97 to 2003-04",
+          "player_id": 202323,
+          "player_name": "Evan Turner",
+          "similarity_score": 63.4,
+          "career_span": "2010-11 to 2019-20",
           "position_group": "W",
           "role": "Secondary Creator"
         },
         {
-          "player_id": 2399,
-          "player_name": "Mike Dunleavy",
-          "similarity_score": 52.0,
-          "career_span": "2002-03 to 2016-17",
+          "player_id": 2564,
+          "player_name": "Boris Diaw",
+          "similarity_score": 64.2,
+          "career_span": "2003-04 to 2016-17",
           "position_group": "W",
-          "role": "Perimeter Specialist"
+          "role": "Secondary Creator"
         },
         {
-          "player_id": 201587,
-          "player_name": "Nicolas Batum",
-          "similarity_score": 50.8,
-          "career_span": "2008-09 to 2025-26",
+          "player_id": 296,
+          "player_name": "Rick Fox",
+          "similarity_score": 59.2,
+          "career_span": "1996-97 to 2003-04",
           "position_group": "W",
           "role": "Secondary Creator"
         },
         {
           "player_id": 2575,
           "player_name": "Luke Walton",
-          "similarity_score": 77.5,
+          "similarity_score": 78.3,
           "career_span": "2003-04 to 2012-13",
           "position_group": "W",
           "role": "Playmaker"
@@ -5773,33 +5773,33 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 1630224,
-          "player_name": "Jalen Green",
+          "player_id": 1629628,
+          "player_name": "RJ Barrett",
           "similarity_score": 52.3,
-          "career_span": "2021-22 to 2026-27",
+          "career_span": "2019-20 to 2026-27",
           "position_group": "W",
           "role": "Designated Scorer"
         },
         {
-          "player_id": 202704,
-          "player_name": "Reggie Jackson",
-          "similarity_score": 52.2,
-          "career_span": "2011-12 to 2024-25",
+          "player_id": 1629012,
+          "player_name": "Collin Sexton",
+          "similarity_score": 52.3,
+          "career_span": "2018-19 to 2026-27",
           "position_group": "W",
-          "role": "Playmaker"
+          "role": "Secondary Creator"
         },
         {
-          "player_id": 203095,
-          "player_name": "Evan Fournier",
-          "similarity_score": 53.4,
-          "career_span": "2012-13 to 2023-24",
+          "player_id": 275,
+          "player_name": "Allan Houston",
+          "similarity_score": 52.6,
+          "career_span": "1996-97 to 2004-05",
           "position_group": "W",
-          "role": "Perimeter Specialist"
+          "role": "Designated Scorer"
         },
         {
           "player_id": 202348,
           "player_name": "Jordan Crawford",
-          "similarity_score": 54.8,
+          "similarity_score": 54.5,
           "career_span": "2010-11 to 2017-18",
           "position_group": "W",
           "role": "Secondary Creator"
@@ -5877,36 +5877,36 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 201567,
-          "player_name": "Kevin Love",
-          "similarity_score": 45.6,
-          "career_span": "2008-09 to 2025-26",
-          "position_group": "W",
-          "role": "Designated Scorer"
-        },
-        {
-          "player_id": 934,
-          "player_name": "Derrick Coleman",
-          "similarity_score": 48.8,
-          "career_span": "1996-97 to 2004-05",
-          "position_group": "W",
-          "role": "Rim Attacker"
-        },
-        {
           "player_id": 1628976,
           "player_name": "Wendell Carter Jr.",
-          "similarity_score": 53.7,
+          "similarity_score": 48.4,
           "career_span": "2018-19 to 2026-27",
           "position_group": "W",
           "role": "Rim Attacker"
         },
         {
-          "player_id": 202685,
-          "player_name": "Jonas Valan\u010di\u016bnas",
-          "similarity_score": 46.8,
-          "career_span": "2012-13 to 2025-26",
+          "player_id": 934,
+          "player_name": "Derrick Coleman",
+          "similarity_score": 42.6,
+          "career_span": "1996-97 to 2004-05",
           "position_group": "W",
-          "role": "Interior Presence"
+          "role": "Rim Attacker"
+        },
+        {
+          "player_id": 1134,
+          "player_name": "Ike Austin",
+          "similarity_score": 47.4,
+          "career_span": "1996-97 to 2001-02",
+          "position_group": "W",
+          "role": "Rim Attacker"
+        },
+        {
+          "player_id": 203500,
+          "player_name": "Steven Adams",
+          "similarity_score": 41.1,
+          "career_span": "2013-14 to 2026-27",
+          "position_group": "W",
+          "role": "Defensive Specialist"
         }
       ],
       "raw_stats": {
@@ -5981,17 +5981,9 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 2561,
-          "player_name": "David West",
-          "similarity_score": 45.8,
-          "career_span": "2003-04 to 2017-18",
-          "position_group": "W",
-          "role": "Rim Attacker"
-        },
-        {
           "player_id": 2030,
           "player_name": "Kenyon Martin",
-          "similarity_score": 48.6,
+          "similarity_score": 47.0,
           "career_span": "2000-01 to 2014-15",
           "position_group": "W",
           "role": "Rim Attacker"
@@ -5999,15 +5991,23 @@
         {
           "player_id": 361,
           "player_name": "Clifford Robinson",
-          "similarity_score": 45.8,
+          "similarity_score": 44.0,
           "career_span": "1996-97 to 2006-07",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
+          "player_id": 201563,
+          "player_name": "Michael Beasley",
+          "similarity_score": 45.9,
+          "career_span": "2008-09 to 2018-19",
+          "position_group": "W",
+          "role": "Designated Scorer"
+        },
+        {
           "player_id": 330,
           "player_name": "Danny Manning",
-          "similarity_score": 52.9,
+          "similarity_score": 50.9,
           "career_span": "1996-97 to 2002-03",
           "position_group": "W",
           "role": "Rim Attacker"
@@ -6087,7 +6087,7 @@
         {
           "player_id": 1903,
           "player_name": "Kenny Thomas",
-          "similarity_score": 72.0,
+          "similarity_score": 69.1,
           "career_span": "1999-00 to 2009-10",
           "position_group": "W",
           "role": "Interior Presence"
@@ -6095,7 +6095,7 @@
         {
           "player_id": 2449,
           "player_name": "Luis Scola",
-          "similarity_score": 58.3,
+          "similarity_score": 56.0,
           "career_span": "2007-08 to 2016-17",
           "position_group": "W",
           "role": "Interior Presence"
@@ -6103,7 +6103,7 @@
         {
           "player_id": 2400,
           "player_name": "Drew Gooden",
-          "similarity_score": 58.3,
+          "similarity_score": 56.0,
           "career_span": "2002-03 to 2015-16",
           "position_group": "W",
           "role": "Interior Presence"
@@ -6111,7 +6111,7 @@
         {
           "player_id": 203469,
           "player_name": "Cody Zeller",
-          "similarity_score": 58.3,
+          "similarity_score": 56.0,
           "career_span": "2013-14 to 2023-24",
           "position_group": "W",
           "role": "Interior Presence"
@@ -6189,9 +6189,25 @@
       "pick": null,
       "similar_nba_players": [
         {
+          "player_id": 121,
+          "player_name": "Patrick Ewing",
+          "similarity_score": 61.9,
+          "career_span": "1996-97 to 2001-02",
+          "position_group": "W",
+          "role": "Designated Scorer"
+        },
+        {
+          "player_id": 979,
+          "player_name": "Jermaine O'Neal",
+          "similarity_score": 56.2,
+          "career_span": "1996-97 to 2013-14",
+          "position_group": "W",
+          "role": "Designated Scorer"
+        },
+        {
           "player_id": 1627751,
           "player_name": "Jakob Poeltl",
-          "similarity_score": 55.4,
+          "similarity_score": 56.3,
           "career_span": "2016-17 to 2026-27",
           "position_group": "W",
           "role": "Interior Presence"
@@ -6199,24 +6215,8 @@
         {
           "player_id": 1629674,
           "player_name": "Neemias Queta",
-          "similarity_score": 62.3,
+          "similarity_score": 62.0,
           "career_span": "2021-22 to 2026-27",
-          "position_group": "W",
-          "role": "Interior Presence"
-        },
-        {
-          "player_id": 203458,
-          "player_name": "Alex Len",
-          "similarity_score": 68.4,
-          "career_span": "2013-14 to 2024-25",
-          "position_group": "W",
-          "role": "Interior Presence"
-        },
-        {
-          "player_id": 201959,
-          "player_name": "Taj Gibson",
-          "similarity_score": 55.5,
-          "career_span": "2009-10 to 2025-26",
           "position_group": "W",
           "role": "Interior Presence"
         }
@@ -6295,34 +6295,34 @@
         {
           "player_id": 1631117,
           "player_name": "Walker Kessler",
-          "similarity_score": 48.4,
+          "similarity_score": 48.7,
           "career_span": "2022-23 to 2026-27",
           "position_group": "W",
           "role": "Defensive Specialist"
         },
         {
-          "player_id": 1725,
-          "player_name": "Rasho Nesterovic",
-          "similarity_score": 49.0,
-          "career_span": "1998-99 to 2009-10",
+          "player_id": 101161,
+          "player_name": "Amir Johnson",
+          "similarity_score": 49.9,
+          "career_span": "2005-06 to 2018-19",
           "position_group": "W",
           "role": "Defensive Specialist"
         },
         {
           "player_id": 2036,
           "player_name": "Chris Mihm",
-          "similarity_score": 48.9,
+          "similarity_score": 51.7,
           "career_span": "2000-01 to 2008-09",
           "position_group": "W",
           "role": "Interior Presence"
         },
         {
-          "player_id": 201578,
-          "player_name": "Marreese Speights",
-          "similarity_score": 48.9,
-          "career_span": "2008-09 to 2017-18",
+          "player_id": 1628436,
+          "player_name": "Luke Kornet",
+          "similarity_score": 61.5,
+          "career_span": "2017-18 to 2026-27",
           "position_group": "W",
-          "role": "Designated Scorer"
+          "role": "Defensive Specialist"
         }
       ],
       "raw_stats": {
@@ -6397,25 +6397,25 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 107,
-          "player_name": "Dale Ellis",
-          "similarity_score": 53.5,
-          "career_span": "1996-97 to 1999-00",
+          "player_id": 201156,
+          "player_name": "Nick Young",
+          "similarity_score": 64.6,
+          "career_span": "2007-08 to 2018-19",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 201156,
-          "player_name": "Nick Young",
-          "similarity_score": 59.0,
-          "career_span": "2007-08 to 2018-19",
+          "player_id": 107,
+          "player_name": "Dale Ellis",
+          "similarity_score": 52.1,
+          "career_span": "1996-97 to 1999-00",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
           "player_id": 101123,
           "player_name": "Gerald Green",
-          "similarity_score": 52.1,
+          "similarity_score": 52.8,
           "career_span": "2005-06 to 2018-19",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -6423,7 +6423,7 @@
         {
           "player_id": 203493,
           "player_name": "Reggie Bullock Jr.",
-          "similarity_score": 53.4,
+          "similarity_score": 53.5,
           "career_span": "2013-14 to 2023-24",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -6501,34 +6501,34 @@
       "pick": null,
       "similar_nba_players": [
         {
+          "player_id": 445,
+          "player_name": "Wesley Person",
+          "similarity_score": 49.6,
+          "career_span": "1996-97 to 2004-05",
+          "position_group": "W",
+          "role": "Perimeter Specialist"
+        },
+        {
           "player_id": 203925,
           "player_name": "Joe Harris",
-          "similarity_score": 48.8,
+          "similarity_score": 49.7,
           "career_span": "2014-15 to 2023-24",
+          "position_group": "W",
+          "role": "Perimeter Specialist"
+        },
+        {
+          "player_id": 2594,
+          "player_name": "Kyle Korver",
+          "similarity_score": 50.0,
+          "career_span": "2003-04 to 2019-20",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
           "player_id": 1630573,
           "player_name": "Sam Hauser",
-          "similarity_score": 60.0,
+          "similarity_score": 56.3,
           "career_span": "2021-22 to 2026-27",
-          "position_group": "W",
-          "role": "Perimeter Specialist"
-        },
-        {
-          "player_id": 1627827,
-          "player_name": "Dorian Finney-Smith",
-          "similarity_score": 50.1,
-          "career_span": "2016-17 to 2026-27",
-          "position_group": "W",
-          "role": "Perimeter Specialist"
-        },
-        {
-          "player_id": 1628382,
-          "player_name": "Justin Jackson",
-          "similarity_score": 66.9,
-          "career_span": "2017-18 to 2023-24",
           "position_group": "W",
           "role": "Perimeter Specialist"
         }
@@ -6607,7 +6607,7 @@
         {
           "player_id": 203500,
           "player_name": "Steven Adams",
-          "similarity_score": 77.6,
+          "similarity_score": 77.9,
           "career_span": "2013-14 to 2026-27",
           "position_group": "W",
           "role": "Defensive Specialist"
@@ -6615,7 +6615,7 @@
         {
           "player_id": 201599,
           "player_name": "DeAndre Jordan",
-          "similarity_score": 70.1,
+          "similarity_score": 68.2,
           "career_span": "2008-09 to 2026-27",
           "position_group": "W",
           "role": "Defensive Specialist"
@@ -6623,7 +6623,7 @@
         {
           "player_id": 1629655,
           "player_name": "Daniel Gafford",
-          "similarity_score": 62.5,
+          "similarity_score": 65.7,
           "career_span": "2019-20 to 2026-27",
           "position_group": "W",
           "role": "Rim Attacker"
@@ -6631,7 +6631,7 @@
         {
           "player_id": 956,
           "player_name": "Erick Dampier",
-          "similarity_score": 60.8,
+          "similarity_score": 68.4,
           "career_span": "1996-97 to 2011-12",
           "position_group": "W",
           "role": "Defensive Specialist"
@@ -6709,9 +6709,25 @@
       "pick": null,
       "similar_nba_players": [
         {
+          "player_id": 1626157,
+          "player_name": "Karl-Anthony Towns",
+          "similarity_score": 8.2,
+          "career_span": "2015-16 to 2026-27",
+          "position_group": "W",
+          "role": "Designated Scorer"
+        },
+        {
+          "player_id": 185,
+          "player_name": "Chris Webber",
+          "similarity_score": 8.2,
+          "career_span": "1996-97 to 2007-08",
+          "position_group": "W",
+          "role": "Secondary Creator"
+        },
+        {
           "player_id": 202696,
           "player_name": "Nikola Vu\u010devi\u0107",
-          "similarity_score": 9.9,
+          "similarity_score": 9.4,
           "career_span": "2011-12 to 2026-27",
           "position_group": "W",
           "role": "Interior Presence"
@@ -6719,24 +6735,8 @@
         {
           "player_id": 26,
           "player_name": "Luc Longley",
-          "similarity_score": 10.8,
+          "similarity_score": 10.7,
           "career_span": "1996-97 to 2000-01",
-          "position_group": "W",
-          "role": "Defensive Specialist"
-        },
-        {
-          "player_id": 101106,
-          "player_name": "Andrew Bogut",
-          "similarity_score": 7.9,
-          "career_span": "2005-06 to 2018-19",
-          "position_group": "W",
-          "role": "Interior Presence"
-        },
-        {
-          "player_id": 270,
-          "player_name": "Horace Grant",
-          "similarity_score": 8.7,
-          "career_span": "1996-97 to 2003-04",
           "position_group": "W",
           "role": "Defensive Specialist"
         }
@@ -6813,34 +6813,34 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 779,
-          "player_name": "Glen Rice",
-          "similarity_score": 47.5,
-          "career_span": "1996-97 to 2003-04",
+          "player_id": 754,
+          "player_name": "Jim Jackson",
+          "similarity_score": 47.3,
+          "career_span": "1996-97 to 2005-06",
           "position_group": "W",
-          "role": "Designated Scorer"
+          "role": "Perimeter Specialist"
         },
         {
           "player_id": 1629631,
           "player_name": "De'Andre Hunter",
-          "similarity_score": 47.6,
+          "similarity_score": 49.0,
           "career_span": "2019-20 to 2026-27",
-          "position_group": "W",
-          "role": "Rim Attacker"
-        },
-        {
-          "player_id": 203084,
-          "player_name": "Harrison Barnes",
-          "similarity_score": 48.3,
-          "career_span": "2012-13 to 2026-27",
           "position_group": "W",
           "role": "Rim Attacker"
         },
         {
           "player_id": 201163,
           "player_name": "Wilson Chandler",
-          "similarity_score": 46.0,
+          "similarity_score": 47.2,
           "career_span": "2007-08 to 2019-20",
+          "position_group": "W",
+          "role": "Perimeter Specialist"
+        },
+        {
+          "player_id": 1628382,
+          "player_name": "Justin Jackson",
+          "similarity_score": 62.9,
+          "career_span": "2017-18 to 2023-24",
           "position_group": "W",
           "role": "Perimeter Specialist"
         }
@@ -6919,32 +6919,32 @@
         {
           "player_id": 1628995,
           "player_name": "Kevin Knox II",
-          "similarity_score": 58.6,
+          "similarity_score": 58.5,
           "career_span": "2018-19 to 2024-25",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 1626155,
-          "player_name": "Sam Dekker",
-          "similarity_score": 55.6,
-          "career_span": "2015-16 to 2021-22",
-          "position_group": "W",
-          "role": "Defensive Specialist"
-        },
-        {
-          "player_id": 2679,
-          "player_name": "Matt Carroll",
-          "similarity_score": 47.0,
-          "career_span": "2003-04 to 2012-13",
+          "player_id": 101123,
+          "player_name": "Gerald Green",
+          "similarity_score": 47.4,
+          "career_span": "2005-06 to 2018-19",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 201858,
-          "player_name": "Cartier Martin",
-          "similarity_score": 58.0,
-          "career_span": "2008-09 to 2014-15",
+          "player_id": 203926,
+          "player_name": "Doug McDermott",
+          "similarity_score": 47.7,
+          "career_span": "2014-15 to 2025-26",
+          "position_group": "W",
+          "role": "Perimeter Specialist"
+        },
+        {
+          "player_id": 202713,
+          "player_name": "Kyle Singler",
+          "similarity_score": 51.0,
+          "career_span": "2012-13 to 2017-18",
           "position_group": "W",
           "role": "Perimeter Specialist"
         }
@@ -7021,36 +7021,36 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 1627747,
-          "player_name": "Caris LeVert",
-          "similarity_score": 49.1,
-          "career_span": "2016-17 to 2026-27",
-          "position_group": "W",
-          "role": "Secondary Creator"
-        },
-        {
           "player_id": 1641710,
           "player_name": "Anthony Black",
-          "similarity_score": 55.4,
+          "similarity_score": 57.8,
           "career_span": "2023-24 to 2026-27",
           "position_group": "G",
           "role": "Secondary Creator"
         },
         {
-          "player_id": 203115,
-          "player_name": "Will Barton",
-          "similarity_score": 44.9,
-          "career_span": "2012-13 to 2022-23",
+          "player_id": 907,
+          "player_name": "Malik Sealy",
+          "similarity_score": 53.5,
+          "career_span": "1996-97 to 1999-00",
+          "position_group": "W",
+          "role": "Rim Attacker"
+        },
+        {
+          "player_id": 1628971,
+          "player_name": "Bruce Brown",
+          "similarity_score": 46.9,
+          "career_span": "2018-19 to 2025-26",
           "position_group": "W",
           "role": "Secondary Creator"
         },
         {
-          "player_id": 907,
-          "player_name": "Malik Sealy",
-          "similarity_score": 53.7,
-          "career_span": "1996-97 to 1999-00",
+          "player_id": 166,
+          "player_name": "Ron Harper",
+          "similarity_score": 46.9,
+          "career_span": "1996-97 to 2000-01",
           "position_group": "W",
-          "role": "Rim Attacker"
+          "role": "Secondary Creator"
         }
       ],
       "raw_stats": {
@@ -7127,7 +7127,7 @@
         {
           "player_id": 255,
           "player_name": "Grant Hill",
-          "similarity_score": 46.5,
+          "similarity_score": 47.3,
           "career_span": "1996-97 to 2012-13",
           "position_group": "W",
           "role": "Secondary Creator"
@@ -7135,26 +7135,26 @@
         {
           "player_id": 202330,
           "player_name": "Gordon Hayward",
-          "similarity_score": 49.0,
+          "similarity_score": 49.5,
           "career_span": "2010-11 to 2023-24",
+          "position_group": "W",
+          "role": "Secondary Creator"
+        },
+        {
+          "player_id": 358,
+          "player_name": "Anfernee Hardaway",
+          "similarity_score": 45.9,
+          "career_span": "1996-97 to 2007-08",
           "position_group": "W",
           "role": "Secondary Creator"
         },
         {
           "player_id": 2406,
           "player_name": "Caron Butler",
-          "similarity_score": 46.6,
+          "similarity_score": 48.2,
           "career_span": "2002-03 to 2015-16",
           "position_group": "W",
           "role": "Rim Attacker"
-        },
-        {
-          "player_id": 677,
-          "player_name": "Eric Williams",
-          "similarity_score": 48.5,
-          "career_span": "1996-97 to 2006-07",
-          "position_group": "W",
-          "role": "Defensive Specialist"
         }
       ],
       "raw_stats": {
@@ -7229,9 +7229,25 @@
       "pick": null,
       "similar_nba_players": [
         {
+          "player_id": 101181,
+          "player_name": "Jose Calderon",
+          "similarity_score": 58.4,
+          "career_span": "2005-06 to 2018-19",
+          "position_group": "W",
+          "role": "Playmaker"
+        },
+        {
+          "player_id": 1630200,
+          "player_name": "Tre Jones",
+          "similarity_score": 58.5,
+          "career_span": "2020-21 to 2026-27",
+          "position_group": "W",
+          "role": "Playmaker"
+        },
+        {
           "player_id": 1626145,
           "player_name": "Tyus Jones",
-          "similarity_score": 74.0,
+          "similarity_score": 72.0,
           "career_span": "2015-16 to 2026-27",
           "position_group": "W",
           "role": "Playmaker"
@@ -7239,24 +7255,8 @@
         {
           "player_id": 1630558,
           "player_name": "Davion Mitchell",
-          "similarity_score": 61.0,
+          "similarity_score": 59.8,
           "career_span": "2021-22 to 2026-27",
-          "position_group": "W",
-          "role": "Playmaker"
-        },
-        {
-          "player_id": 1629660,
-          "player_name": "Ty Jerome",
-          "similarity_score": 60.0,
-          "career_span": "2019-20 to 2026-27",
-          "position_group": "W",
-          "role": "Playmaker"
-        },
-        {
-          "player_id": 1626166,
-          "player_name": "Cameron Payne",
-          "similarity_score": 60.0,
-          "career_span": "2015-16 to 2025-26",
           "position_group": "W",
           "role": "Playmaker"
         }
@@ -7349,20 +7349,20 @@
           "role": "Designated Scorer"
         },
         {
-          "player_id": 101141,
-          "player_name": "Ersan Ilyasova",
+          "player_id": 2204,
+          "player_name": "Eddie Griffin",
           "similarity_score": 42.8,
-          "career_span": "2006-07 to 2020-21",
+          "career_span": "2001-02 to 2006-07",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 201160,
-          "player_name": "Jason Smith",
-          "similarity_score": 47.1,
-          "career_span": "2007-08 to 2018-19",
+          "player_id": 1506,
+          "player_name": "Austin Croshere",
+          "similarity_score": 42.9,
+          "career_span": "1997-98 to 2008-09",
           "position_group": "W",
-          "role": "Interior Presence"
+          "role": "Perimeter Specialist"
         }
       ],
       "raw_stats": {
@@ -7437,36 +7437,36 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 193,
-          "player_name": "Anthony Mason",
-          "similarity_score": 57.1,
-          "career_span": "1996-97 to 2002-03",
+          "player_id": 1630567,
+          "player_name": "Scottie Barnes",
+          "similarity_score": 55.3,
+          "career_span": "2021-22 to 2026-27",
           "position_group": "W",
           "role": "Secondary Creator"
         },
         {
-          "player_id": 1631110,
-          "player_name": "Jeremy Sochan",
-          "similarity_score": 60.8,
-          "career_span": "2022-23 to 2025-26",
+          "player_id": 203110,
+          "player_name": "Draymond Green",
+          "similarity_score": 54.3,
+          "career_span": "2012-13 to 2026-27",
           "position_group": "W",
-          "role": "Secondary Creator"
+          "role": "Playmaker"
         },
         {
           "player_id": 203937,
           "player_name": "Kyle Anderson",
-          "similarity_score": 66.0,
+          "similarity_score": 63.1,
           "career_span": "2014-15 to 2026-27",
           "position_group": "W",
           "role": "Secondary Creator"
         },
         {
-          "player_id": 201949,
-          "player_name": "James Johnson",
-          "similarity_score": 57.8,
-          "career_span": "2009-10 to 2024-25",
+          "player_id": 202344,
+          "player_name": "Trevor Booker",
+          "similarity_score": 61.7,
+          "career_span": "2010-11 to 2017-18",
           "position_group": "W",
-          "role": "Secondary Creator"
+          "role": "Interior Presence"
         }
       ],
       "raw_stats": {
@@ -7541,34 +7541,34 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 202130,
-          "player_name": "Reggie Williams",
-          "similarity_score": 60.0,
-          "career_span": "2009-10 to 2016-17",
+          "player_id": 1501,
+          "player_name": "Tim Thomas",
+          "similarity_score": 53.1,
+          "career_span": "1997-98 to 2009-10",
+          "position_group": "W",
+          "role": "Perimeter Specialist"
+        },
+        {
+          "player_id": 935,
+          "player_name": "Bryon Russell",
+          "similarity_score": 53.1,
+          "career_span": "1996-97 to 2005-06",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
           "player_id": 201978,
           "player_name": "Chase Budinger",
-          "similarity_score": 66.4,
+          "similarity_score": 65.6,
           "career_span": "2009-10 to 2015-16",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 15,
-          "player_name": "Eric Piatkowski",
-          "similarity_score": 55.2,
-          "career_span": "1996-97 to 2007-08",
-          "position_group": "W",
-          "role": "Perimeter Specialist"
-        },
-        {
-          "player_id": 1627788,
-          "player_name": "Furkan Korkmaz",
-          "similarity_score": 57.0,
-          "career_span": "2017-18 to 2023-24",
+          "player_id": 1899,
+          "player_name": "James Posey",
+          "similarity_score": 53.2,
+          "career_span": "1999-00 to 2010-11",
           "position_group": "W",
           "role": "Perimeter Specialist"
         }
@@ -7647,7 +7647,7 @@
         {
           "player_id": 56,
           "player_name": "Gary Payton",
-          "similarity_score": 51.2,
+          "similarity_score": 53.8,
           "career_span": "1996-97 to 2006-07",
           "position_group": "W",
           "role": "Playmaker"
@@ -7655,7 +7655,7 @@
         {
           "player_id": 349,
           "player_name": "Mark Jackson",
-          "similarity_score": 63.1,
+          "similarity_score": 60.1,
           "career_span": "1996-97 to 2003-04",
           "position_group": "W",
           "role": "Playmaker"
@@ -7663,16 +7663,16 @@
         {
           "player_id": 201609,
           "player_name": "Goran Dragic",
-          "similarity_score": 45.2,
+          "similarity_score": 51.5,
           "career_span": "2008-09 to 2022-23",
           "position_group": "W",
           "role": "Playmaker"
         },
         {
-          "player_id": 203107,
-          "player_name": "Tomas Satoransky",
-          "similarity_score": 51.2,
-          "career_span": "2016-17 to 2021-22",
+          "player_id": 204456,
+          "player_name": "T.J. McConnell",
+          "similarity_score": 51.3,
+          "career_span": "2015-16 to 2026-27",
           "position_group": "W",
           "role": "Playmaker"
         }
@@ -7749,17 +7749,9 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 1884,
-          "player_name": "Baron Davis",
-          "similarity_score": 52.3,
-          "career_span": "1999-00 to 2011-12",
-          "position_group": "W",
-          "role": "Playmaker"
-        },
-        {
           "player_id": 1749,
           "player_name": "Cuttino Mobley",
-          "similarity_score": 55.0,
+          "similarity_score": 51.7,
           "career_span": "1998-99 to 2008-09",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -7767,7 +7759,7 @@
         {
           "player_id": 1628365,
           "player_name": "Markelle Fultz",
-          "similarity_score": 57.7,
+          "similarity_score": 53.6,
           "career_span": "2017-18 to 2025-26",
           "position_group": "W",
           "role": "Playmaker"
@@ -7775,10 +7767,18 @@
         {
           "player_id": 184,
           "player_name": "Bobby Phills",
-          "similarity_score": 57.8,
+          "similarity_score": 54.4,
           "career_span": "1996-97 to 1999-00",
           "position_group": "G",
           "role": "Perimeter Specialist"
+        },
+        {
+          "player_id": 988,
+          "player_name": "Randy Livingston",
+          "similarity_score": 74.1,
+          "career_span": "1996-97 to 2006-07",
+          "position_group": "W",
+          "role": "Playmaker"
         }
       ],
       "raw_stats": {
@@ -7855,7 +7855,7 @@
         {
           "player_id": 147,
           "player_name": "Jalen Rose",
-          "similarity_score": 36.5,
+          "similarity_score": 38.7,
           "career_span": "1996-97 to 2006-07",
           "position_group": "W",
           "role": "Secondary Creator"
@@ -7863,7 +7863,7 @@
         {
           "player_id": 120,
           "player_name": "Steven Smith",
-          "similarity_score": 37.8,
+          "similarity_score": 39.2,
           "career_span": "1996-97 to 2004-05",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -7871,7 +7871,7 @@
         {
           "player_id": 2045,
           "player_name": "Hedo Turkoglu",
-          "similarity_score": 37.7,
+          "similarity_score": 40.0,
           "career_span": "2000-01 to 2014-15",
           "position_group": "W",
           "role": "Secondary Creator"
@@ -7879,7 +7879,7 @@
         {
           "player_id": 45,
           "player_name": "George McCloud",
-          "similarity_score": 34.6,
+          "similarity_score": 40.0,
           "career_span": "1996-97 to 2001-02",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -7957,17 +7957,17 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 693,
-          "player_name": "Joe Smith",
-          "similarity_score": 58.6,
-          "career_span": "1996-97 to 2010-11",
+          "player_id": 202682,
+          "player_name": "Derrick Williams",
+          "similarity_score": 65.0,
+          "career_span": "2011-12 to 2017-18",
           "position_group": "W",
-          "role": "Interior Presence"
+          "role": "Rim Attacker"
         },
         {
           "player_id": 2031,
           "player_name": "Stromile Swift",
-          "similarity_score": 61.9,
+          "similarity_score": 61.4,
           "career_span": "2000-01 to 2008-09",
           "position_group": "W",
           "role": "Rim Attacker"
@@ -7975,7 +7975,7 @@
         {
           "player_id": 1444,
           "player_name": "Lawrence Funderburke",
-          "similarity_score": 63.9,
+          "similarity_score": 65.1,
           "career_span": "1997-98 to 2004-05",
           "position_group": "W",
           "role": "Rim Attacker"
@@ -7983,7 +7983,7 @@
         {
           "player_id": 1110,
           "player_name": "Mark Strickland",
-          "similarity_score": 78.7,
+          "similarity_score": 80.2,
           "career_span": "1996-97 to 2002-03",
           "position_group": "W",
           "role": "Rim Attacker"
@@ -8061,18 +8061,18 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 203914,
-          "player_name": "Gary Harris",
-          "similarity_score": 46.8,
-          "career_span": "2014-15 to 2025-26",
+          "player_id": 1629652,
+          "player_name": "Luguentz Dort",
+          "similarity_score": 50.1,
+          "career_span": "2019-20 to 2026-27",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 101119,
-          "player_name": "Rashad McCants",
-          "similarity_score": 48.8,
-          "career_span": "2005-06 to 2008-09",
+          "player_id": 203914,
+          "player_name": "Gary Harris",
+          "similarity_score": 46.3,
+          "career_span": "2014-15 to 2025-26",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
@@ -8087,7 +8087,7 @@
         {
           "player_id": 200769,
           "player_name": "Shannon Brown",
-          "similarity_score": 50.3,
+          "similarity_score": 50.0,
           "career_span": "2006-07 to 2014-15",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -8167,7 +8167,7 @@
         {
           "player_id": 761,
           "player_name": "Matt Geiger",
-          "similarity_score": 56.1,
+          "similarity_score": 54.6,
           "career_span": "1996-97 to 2001-02",
           "position_group": "W",
           "role": "Interior Presence"
@@ -8175,26 +8175,26 @@
         {
           "player_id": 788,
           "player_name": "Kevin Willis",
-          "similarity_score": 55.1,
+          "similarity_score": 54.1,
           "career_span": "1996-97 to 2006-07",
           "position_group": "W",
           "role": "Interior Presence"
         },
         {
-          "player_id": 201585,
-          "player_name": "Kosta Koufos",
-          "similarity_score": 52.8,
-          "career_span": "2008-09 to 2018-19",
+          "player_id": 101130,
+          "player_name": "Johan Petro",
+          "similarity_score": 65.2,
+          "career_span": "2005-06 to 2012-13",
           "position_group": "W",
           "role": "Defensive Specialist"
         },
         {
-          "player_id": 101130,
-          "player_name": "Johan Petro",
-          "similarity_score": 60.1,
-          "career_span": "2005-06 to 2012-13",
+          "player_id": 281,
+          "player_name": "Scott Williams",
+          "similarity_score": 52.8,
+          "career_span": "1996-97 to 2004-05",
           "position_group": "W",
-          "role": "Defensive Specialist"
+          "role": "Interior Presence"
         }
       ],
       "raw_stats": {
@@ -8269,26 +8269,26 @@
       "pick": null,
       "similar_nba_players": [
         {
+          "player_id": 467,
+          "player_name": "Jason Kidd",
+          "similarity_score": 28.1,
+          "career_span": "1996-97 to 2012-13",
+          "position_group": "W",
+          "role": "Playmaker"
+        },
+        {
+          "player_id": 202331,
+          "player_name": "Paul George",
+          "similarity_score": 28.1,
+          "career_span": "2010-11 to 2026-27",
+          "position_group": "W",
+          "role": "Designated Scorer"
+        },
+        {
           "player_id": 1630591,
           "player_name": "Jalen Suggs",
-          "similarity_score": 32.6,
+          "similarity_score": 34.7,
           "career_span": "2021-22 to 2026-27",
-          "position_group": "W",
-          "role": "Secondary Creator"
-        },
-        {
-          "player_id": 224,
-          "player_name": "Eddie Jones",
-          "similarity_score": 28.2,
-          "career_span": "1996-97 to 2007-08",
-          "position_group": "W",
-          "role": "Perimeter Specialist"
-        },
-        {
-          "player_id": 57,
-          "player_name": "Doug Christie",
-          "similarity_score": 27.4,
-          "career_span": "1996-97 to 2006-07",
           "position_group": "W",
           "role": "Secondary Creator"
         },
@@ -8373,17 +8373,25 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 101114,
-          "player_name": "Deron Williams",
-          "similarity_score": 7.4,
-          "career_span": "2005-06 to 2016-17",
+          "player_id": 947,
+          "player_name": "Allen Iverson",
+          "similarity_score": 6.6,
+          "career_span": "1996-97 to 2009-10",
+          "position_group": "W",
+          "role": "Playmaker"
+        },
+        {
+          "player_id": 56,
+          "player_name": "Gary Payton",
+          "similarity_score": 6.6,
+          "career_span": "1996-97 to 2006-07",
           "position_group": "W",
           "role": "Playmaker"
         },
         {
           "player_id": 201951,
           "player_name": "Ty Lawson",
-          "similarity_score": 8.4,
+          "similarity_score": 7.5,
           "career_span": "2009-10 to 2016-17",
           "position_group": "W",
           "role": "Playmaker"
@@ -8391,16 +8399,8 @@
         {
           "player_id": 1889,
           "player_name": "Andre Miller",
-          "similarity_score": 7.4,
+          "similarity_score": 6.6,
           "career_span": "1999-00 to 2015-16",
-          "position_group": "W",
-          "role": "Playmaker"
-        },
-        {
-          "player_id": 201952,
-          "player_name": "Jeff Teague",
-          "similarity_score": 7.4,
-          "career_span": "2009-10 to 2020-21",
           "position_group": "W",
           "role": "Playmaker"
         }
@@ -8479,34 +8479,34 @@
         {
           "player_id": 202700,
           "player_name": "Donatas Motiejunas",
-          "similarity_score": 66.1,
+          "similarity_score": 67.7,
           "career_span": "2012-13 to 2018-19",
-          "position_group": "W",
-          "role": "Rim Attacker"
-        },
-        {
-          "player_id": 1629021,
-          "player_name": "Moritz Wagner",
-          "similarity_score": 53.6,
-          "career_span": "2018-19 to 2026-27",
-          "position_group": "W",
-          "role": "Rim Attacker"
-        },
-        {
-          "player_id": 1629111,
-          "player_name": "Jock Landale",
-          "similarity_score": 53.6,
-          "career_span": "2021-22 to 2026-27",
           "position_group": "W",
           "role": "Rim Attacker"
         },
         {
           "player_id": 1629002,
           "player_name": "Chimezie Metu",
-          "similarity_score": 53.6,
+          "similarity_score": 54.9,
           "career_span": "2018-19 to 2023-24",
           "position_group": "W",
           "role": "Rim Attacker"
+        },
+        {
+          "player_id": 1630568,
+          "player_name": "Luka Garza",
+          "similarity_score": 54.9,
+          "career_span": "2021-22 to 2026-27",
+          "position_group": "W",
+          "role": "Rim Attacker"
+        },
+        {
+          "player_id": 1627748,
+          "player_name": "Thon Maker",
+          "similarity_score": 56.2,
+          "career_span": "2016-17 to 2020-21",
+          "position_group": "W",
+          "role": "Defensive Specialist"
         }
       ],
       "raw_stats": {
@@ -8583,23 +8583,23 @@
         {
           "player_id": 2748,
           "player_name": "Dorell Wright",
-          "similarity_score": 48.6,
+          "similarity_score": 51.5,
           "career_span": "2004-05 to 2014-15",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 2203,
-          "player_name": "Shane Battier",
-          "similarity_score": 42.9,
-          "career_span": "2001-02 to 2013-14",
+          "player_id": 1626220,
+          "player_name": "Royce O'Neale",
+          "similarity_score": 45.5,
+          "career_span": "2017-18 to 2026-27",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
           "player_id": 1899,
           "player_name": "James Posey",
-          "similarity_score": 42.9,
+          "similarity_score": 45.5,
           "career_span": "1999-00 to 2010-11",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -8607,7 +8607,7 @@
         {
           "player_id": 201980,
           "player_name": "Danny Green",
-          "similarity_score": 42.9,
+          "similarity_score": 45.5,
           "career_span": "2009-10 to 2023-24",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -8687,34 +8687,34 @@
         {
           "player_id": 2419,
           "player_name": "Tayshaun Prince",
-          "similarity_score": 35.0,
+          "similarity_score": 32.4,
           "career_span": "2002-03 to 2015-16",
           "position_group": "W",
           "role": "Defensive Specialist"
         },
         {
-          "player_id": 168,
-          "player_name": "Chris Mills",
-          "similarity_score": 28.4,
-          "career_span": "1996-97 to 2002-03",
+          "player_id": 1629661,
+          "player_name": "Cameron Johnson",
+          "similarity_score": 23.9,
+          "career_span": "2019-20 to 2026-27",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 201945,
-          "player_name": "Gerald Henderson",
-          "similarity_score": 28.4,
-          "career_span": "2009-10 to 2016-17",
+          "player_id": 2748,
+          "player_name": "Dorell Wright",
+          "similarity_score": 27.0,
+          "career_span": "2004-05 to 2014-15",
           "position_group": "W",
-          "role": "Rim Attacker"
+          "role": "Perimeter Specialist"
         },
         {
-          "player_id": 1629611,
-          "player_name": "Terance Mann",
-          "similarity_score": 28.4,
-          "career_span": "2019-20 to 2026-27",
+          "player_id": 1626220,
+          "player_name": "Royce O'Neale",
+          "similarity_score": 23.9,
+          "career_span": "2017-18 to 2026-27",
           "position_group": "W",
-          "role": "Defensive Specialist"
+          "role": "Perimeter Specialist"
         }
       ],
       "raw_stats": {
@@ -8791,32 +8791,32 @@
         {
           "player_id": 243,
           "player_name": "Aaron McKie",
-          "similarity_score": 72.7,
+          "similarity_score": 68.6,
           "career_span": "1996-97 to 2006-07",
           "position_group": "W",
           "role": "Secondary Creator"
         },
         {
-          "player_id": 2248,
-          "player_name": "Earl Watson",
-          "similarity_score": 58.9,
-          "career_span": "2001-02 to 2013-14",
-          "position_group": "W",
-          "role": "Playmaker"
-        },
-        {
-          "player_id": 283,
-          "player_name": "Lindsey Hunter",
-          "similarity_score": 58.9,
-          "career_span": "1996-97 to 2009-10",
+          "player_id": 203145,
+          "player_name": "Kent Bazemore",
+          "similarity_score": 55.6,
+          "career_span": "2012-13 to 2021-22",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 2605,
-          "player_name": "Marquis Daniels",
-          "similarity_score": 59.4,
-          "career_span": "2003-04 to 2012-13",
+          "player_id": 1630692,
+          "player_name": "Jordan Goodwin",
+          "similarity_score": 55.6,
+          "career_span": "2021-22 to 2026-27",
+          "position_group": "W",
+          "role": "Secondary Creator"
+        },
+        {
+          "player_id": 201228,
+          "player_name": "C.J. Watson",
+          "similarity_score": 55.6,
+          "career_span": "2007-08 to 2016-17",
           "position_group": "W",
           "role": "Secondary Creator"
         }
@@ -8893,33 +8893,33 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 1721,
-          "player_name": "Keon Clark",
-          "similarity_score": 49.4,
-          "career_span": "1998-99 to 2003-04",
-          "position_group": "W",
-          "role": "Interior Presence"
-        },
-        {
           "player_id": 2031,
           "player_name": "Stromile Swift",
-          "similarity_score": 50.4,
+          "similarity_score": 49.3,
           "career_span": "2000-01 to 2008-09",
           "position_group": "W",
           "role": "Rim Attacker"
         },
         {
-          "player_id": 201148,
-          "player_name": "Brandan Wright",
-          "similarity_score": 48.6,
-          "career_span": "2007-08 to 2017-18",
+          "player_id": 1444,
+          "player_name": "Lawrence Funderburke",
+          "similarity_score": 53.4,
+          "career_span": "1997-98 to 2004-05",
           "position_group": "W",
-          "role": "Interior Presence"
+          "role": "Rim Attacker"
+        },
+        {
+          "player_id": 202334,
+          "player_name": "Ed Davis",
+          "similarity_score": 41.5,
+          "career_span": "2010-11 to 2021-22",
+          "position_group": "W",
+          "role": "Defensive Specialist"
         },
         {
           "player_id": 1110,
           "player_name": "Mark Strickland",
-          "similarity_score": 61.0,
+          "similarity_score": 65.8,
           "career_span": "1996-97 to 2002-03",
           "position_group": "W",
           "role": "Rim Attacker"
@@ -8999,23 +8999,15 @@
         {
           "player_id": 203915,
           "player_name": "Spencer Dinwiddie",
-          "similarity_score": 52.0,
+          "similarity_score": 49.0,
           "career_span": "2014-15 to 2024-25",
           "position_group": "W",
           "role": "Playmaker"
         },
         {
-          "player_id": 711,
-          "player_name": "Jerry Stackhouse",
-          "similarity_score": 45.5,
-          "career_span": "1996-97 to 2012-13",
-          "position_group": "W",
-          "role": "Secondary Creator"
-        },
-        {
           "player_id": 2422,
           "player_name": "John Salmons",
-          "similarity_score": 47.4,
+          "similarity_score": 48.4,
           "career_span": "2002-03 to 2014-15",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -9027,6 +9019,14 @@
           "career_span": "2014-15 to 2024-25",
           "position_group": "W",
           "role": "Secondary Creator"
+        },
+        {
+          "player_id": 2863,
+          "player_name": "Damien Wilkins",
+          "similarity_score": 49.4,
+          "career_span": "2004-05 to 2017-18",
+          "position_group": "W",
+          "role": "Defensive Specialist"
         }
       ],
       "raw_stats": {
@@ -9103,23 +9103,23 @@
         {
           "player_id": 1885,
           "player_name": "Lamar Odom",
-          "similarity_score": 47.7,
+          "similarity_score": 49.1,
           "career_span": "1999-00 to 2012-13",
           "position_group": "W",
           "role": "Secondary Creator"
         },
         {
-          "player_id": 2030,
-          "player_name": "Kenyon Martin",
-          "similarity_score": 43.4,
-          "career_span": "2000-01 to 2014-15",
+          "player_id": 2746,
+          "player_name": "Josh Smith",
+          "similarity_score": 44.0,
+          "career_span": "2004-05 to 2017-18",
           "position_group": "W",
-          "role": "Rim Attacker"
+          "role": "Secondary Creator"
         },
         {
           "player_id": 2032,
           "player_name": "Darius Miles",
-          "similarity_score": 46.5,
+          "similarity_score": 50.3,
           "career_span": "2000-01 to 2008-09",
           "position_group": "W",
           "role": "Interior Presence"
@@ -9127,7 +9127,7 @@
         {
           "player_id": 330,
           "player_name": "Danny Manning",
-          "similarity_score": 47.9,
+          "similarity_score": 49.1,
           "career_span": "1996-97 to 2002-03",
           "position_group": "W",
           "role": "Rim Attacker"
@@ -9207,15 +9207,23 @@
         {
           "player_id": 101124,
           "player_name": "Hakim Warrick",
-          "similarity_score": 28.4,
+          "similarity_score": 33.1,
           "career_span": "2005-06 to 2012-13",
+          "position_group": "W",
+          "role": "Rim Attacker"
+        },
+        {
+          "player_id": 2566,
+          "player_name": "Travis Outlaw",
+          "similarity_score": 27.7,
+          "career_span": "2003-04 to 2013-14",
           "position_group": "W",
           "role": "Rim Attacker"
         },
         {
           "player_id": 203960,
           "player_name": "JaKarr Sampson",
-          "similarity_score": 36.4,
+          "similarity_score": 36.7,
           "career_span": "2014-15 to 2020-21",
           "position_group": "W",
           "role": "Defensive Specialist"
@@ -9223,16 +9231,8 @@
         {
           "player_id": 1630205,
           "player_name": "Lamar Stevens",
-          "similarity_score": 29.5,
+          "similarity_score": 29.7,
           "career_span": "2020-21 to 2024-25",
-          "position_group": "W",
-          "role": "Defensive Specialist"
-        },
-        {
-          "player_id": 359,
-          "player_name": "Chucky Brown",
-          "similarity_score": 28.8,
-          "career_span": "1996-97 to 2001-02",
           "position_group": "W",
           "role": "Defensive Specialist"
         }
@@ -9311,10 +9311,18 @@
         {
           "player_id": 1629637,
           "player_name": "Jaxson Hayes",
-          "similarity_score": 6.4,
+          "similarity_score": 6.9,
           "career_span": "2019-20 to 2026-27",
           "position_group": "W",
           "role": "Rim Attacker"
+        },
+        {
+          "player_id": 101161,
+          "player_name": "Amir Johnson",
+          "similarity_score": 5.6,
+          "career_span": "2005-06 to 2018-19",
+          "position_group": "W",
+          "role": "Defensive Specialist"
         },
         {
           "player_id": 1629626,
@@ -9327,18 +9335,10 @@
         {
           "player_id": 201148,
           "player_name": "Brandan Wright",
-          "similarity_score": 5.9,
+          "similarity_score": 6.2,
           "career_span": "2007-08 to 2017-18",
           "position_group": "W",
           "role": "Interior Presence"
-        },
-        {
-          "player_id": 1627748,
-          "player_name": "Thon Maker",
-          "similarity_score": 7.5,
-          "career_span": "2016-17 to 2020-21",
-          "position_group": "W",
-          "role": "Defensive Specialist"
         }
       ],
       "raw_stats": {
@@ -9415,34 +9415,34 @@
         {
           "player_id": 202349,
           "player_name": "Greivis Vasquez",
-          "similarity_score": 44.9,
+          "similarity_score": 40.1,
           "career_span": "2010-11 to 2016-17",
           "position_group": "W",
           "role": "Playmaker"
         },
         {
+          "player_id": 2050,
+          "player_name": "Morris Peterson",
+          "similarity_score": 25.4,
+          "career_span": "2000-01 to 2010-11",
+          "position_group": "W",
+          "role": "Perimeter Specialist"
+        },
+        {
           "player_id": 202130,
           "player_name": "Reggie Williams",
-          "similarity_score": 32.0,
+          "similarity_score": 31.3,
           "career_span": "2009-10 to 2016-17",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 1628422,
-          "player_name": "Damyean Dotson",
-          "similarity_score": 28.8,
-          "career_span": "2017-18 to 2021-22",
+          "player_id": 203957,
+          "player_name": "Dante Exum",
+          "similarity_score": 27.6,
+          "career_span": "2014-15 to 2024-25",
           "position_group": "W",
-          "role": "Perimeter Specialist"
-        },
-        {
-          "player_id": 1629004,
-          "player_name": "Svi Mykhailiuk",
-          "similarity_score": 29.0,
-          "career_span": "2018-19 to 2026-27",
-          "position_group": "W",
-          "role": "Perimeter Specialist"
+          "role": "Secondary Creator"
         }
       ],
       "raw_stats": {
@@ -9519,32 +9519,32 @@
         {
           "player_id": 101235,
           "player_name": "Kelenna Azubuike",
-          "similarity_score": 58.3,
+          "similarity_score": 60.3,
           "career_span": "2006-07 to 2011-12",
+          "position_group": "W",
+          "role": "Perimeter Specialist"
+        },
+        {
+          "player_id": 1630174,
+          "player_name": "Aaron Nesmith",
+          "similarity_score": 57.8,
+          "career_span": "2020-21 to 2026-27",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
           "player_id": 1630534,
           "player_name": "Ochai Agbaji",
-          "similarity_score": 67.7,
+          "similarity_score": 69.0,
           "career_span": "2022-23 to 2025-26",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 1630171,
-          "player_name": "Isaac Okoro",
-          "similarity_score": 55.0,
-          "career_span": "2020-21 to 2026-27",
-          "position_group": "W",
-          "role": "Defensive Specialist"
-        },
-        {
-          "player_id": 202325,
-          "player_name": "Wesley Johnson",
-          "similarity_score": 54.9,
-          "career_span": "2010-11 to 2018-19",
+          "player_id": 203516,
+          "player_name": "James Ennis III",
+          "similarity_score": 56.6,
+          "career_span": "2014-15 to 2021-22",
           "position_group": "W",
           "role": "Perimeter Specialist"
         }
@@ -9621,17 +9621,25 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 1628995,
-          "player_name": "Kevin Knox II",
-          "similarity_score": 36.1,
-          "career_span": "2018-19 to 2024-25",
+          "player_id": 1629052,
+          "player_name": "Oshae Brissett",
+          "similarity_score": 39.0,
+          "career_span": "2019-20 to 2024-25",
+          "position_group": "W",
+          "role": "Defensive Specialist"
+        },
+        {
+          "player_id": 201973,
+          "player_name": "Jonas Jerebko",
+          "similarity_score": 39.0,
+          "career_span": "2009-10 to 2018-19",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
           "player_id": 1627823,
           "player_name": "Juancho Hernangomez",
-          "similarity_score": 47.9,
+          "similarity_score": 48.1,
           "career_span": "2016-17 to 2022-23",
           "position_group": "W",
           "role": "Perimeter Specialist"
@@ -9639,18 +9647,10 @@
         {
           "player_id": 1629642,
           "player_name": "Nassir Little",
-          "similarity_score": 38.8,
+          "similarity_score": 39.0,
           "career_span": "2019-20 to 2023-24",
           "position_group": "W",
           "role": "Perimeter Specialist"
-        },
-        {
-          "player_id": 1626155,
-          "player_name": "Sam Dekker",
-          "similarity_score": 35.8,
-          "career_span": "2015-16 to 2021-22",
-          "position_group": "W",
-          "role": "Defensive Specialist"
         }
       ],
       "raw_stats": {
@@ -9725,20 +9725,20 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 1725,
-          "player_name": "Rasho Nesterovic",
-          "similarity_score": 32.6,
-          "career_span": "1998-99 to 2009-10",
+          "player_id": 2036,
+          "player_name": "Chris Mihm",
+          "similarity_score": 32.5,
+          "career_span": "2000-01 to 2008-09",
           "position_group": "W",
-          "role": "Defensive Specialist"
+          "role": "Interior Presence"
         },
         {
-          "player_id": 1499,
-          "player_name": "Tony Battie",
-          "similarity_score": 32.5,
-          "career_span": "1997-98 to 2011-12",
+          "player_id": 201582,
+          "player_name": "Alexis Ajinca",
+          "similarity_score": 40.2,
+          "career_span": "2008-09 to 2016-17",
           "position_group": "W",
-          "role": "Defensive Specialist"
+          "role": "Interior Presence"
         },
         {
           "player_id": 1737,
@@ -9749,10 +9749,10 @@
           "role": "Interior Presence"
         },
         {
-          "player_id": 201582,
-          "player_name": "Alexis Ajinca",
-          "similarity_score": 36.8,
-          "career_span": "2008-09 to 2016-17",
+          "player_id": 1714,
+          "player_name": "Robert Traylor",
+          "similarity_score": 32.5,
+          "career_span": "1998-99 to 2004-05",
           "position_group": "W",
           "role": "Interior Presence"
         }
@@ -9829,36 +9829,36 @@
       "pick": null,
       "similar_nba_players": [
         {
+          "player_id": 296,
+          "player_name": "Rick Fox",
+          "similarity_score": 57.0,
+          "career_span": "1996-97 to 2003-04",
+          "position_group": "W",
+          "role": "Secondary Creator"
+        },
+        {
           "player_id": 2250,
           "player_name": "Bobby Simmons",
-          "similarity_score": 60.6,
+          "similarity_score": 63.5,
           "career_span": "2001-02 to 2011-12",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 101155,
-          "player_name": "Ryan Gomes",
-          "similarity_score": 53.1,
-          "career_span": "2005-06 to 2013-14",
-          "position_group": "W",
-          "role": "Defensive Specialist"
-        },
-        {
-          "player_id": 201162,
-          "player_name": "Jared Dudley",
-          "similarity_score": 54.9,
-          "career_span": "2007-08 to 2020-21",
+          "player_id": 203109,
+          "player_name": "Jae Crowder",
+          "similarity_score": 58.2,
+          "career_span": "2012-13 to 2024-25",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
-          "player_id": 1626169,
-          "player_name": "Stanley Johnson",
-          "similarity_score": 57.6,
-          "career_span": "2015-16 to 2022-23",
+          "player_id": 201162,
+          "player_name": "Jared Dudley",
+          "similarity_score": 60.7,
+          "career_span": "2007-08 to 2020-21",
           "position_group": "W",
-          "role": "Defensive Specialist"
+          "role": "Perimeter Specialist"
         }
       ],
       "raw_stats": {
@@ -9935,7 +9935,7 @@
         {
           "player_id": 1721,
           "player_name": "Keon Clark",
-          "similarity_score": 22.0,
+          "similarity_score": 21.4,
           "career_span": "1998-99 to 2003-04",
           "position_group": "W",
           "role": "Interior Presence"
@@ -9943,26 +9943,26 @@
         {
           "player_id": 2204,
           "player_name": "Eddie Griffin",
-          "similarity_score": 22.6,
+          "similarity_score": 22.2,
           "career_span": "2001-02 to 2006-07",
           "position_group": "W",
           "role": "Perimeter Specialist"
         },
         {
+          "player_id": 1628964,
+          "player_name": "Mo Bamba",
+          "similarity_score": 20.4,
+          "career_span": "2018-19 to 2026-27",
+          "position_group": "W",
+          "role": "Interior Presence"
+        },
+        {
           "player_id": 1627748,
           "player_name": "Thon Maker",
-          "similarity_score": 26.4,
+          "similarity_score": 21.9,
           "career_span": "2016-17 to 2020-21",
           "position_group": "W",
           "role": "Defensive Specialist"
-        },
-        {
-          "player_id": 1886,
-          "player_name": "Jonathan Bender",
-          "similarity_score": 21.4,
-          "career_span": "1999-00 to 2009-10",
-          "position_group": "W",
-          "role": "Perimeter Specialist"
         }
       ],
       "raw_stats": {
@@ -10037,34 +10037,34 @@
       "pick": null,
       "similar_nba_players": [
         {
-          "player_id": 1499,
-          "player_name": "Tony Battie",
-          "similarity_score": 21.4,
-          "career_span": "1997-98 to 2011-12",
-          "position_group": "W",
-          "role": "Defensive Specialist"
-        },
-        {
-          "player_id": 201160,
-          "player_name": "Jason Smith",
-          "similarity_score": 22.3,
-          "career_span": "2007-08 to 2018-19",
+          "player_id": 201582,
+          "player_name": "Alexis Ajinca",
+          "similarity_score": 26.7,
+          "career_span": "2008-09 to 2016-17",
           "position_group": "W",
           "role": "Interior Presence"
         },
         {
           "player_id": 1737,
           "player_name": "Nazr Mohammed",
-          "similarity_score": 21.4,
+          "similarity_score": 21.6,
           "career_span": "1998-99 to 2015-16",
           "position_group": "W",
           "role": "Interior Presence"
         },
         {
-          "player_id": 201582,
-          "player_name": "Alexis Ajinca",
-          "similarity_score": 24.2,
-          "career_span": "2008-09 to 2016-17",
+          "player_id": 1714,
+          "player_name": "Robert Traylor",
+          "similarity_score": 21.6,
+          "career_span": "1998-99 to 2004-05",
+          "position_group": "W",
+          "role": "Interior Presence"
+        },
+        {
+          "player_id": 1442,
+          "player_name": "Zeljko Rebraca",
+          "similarity_score": 21.6,
+          "career_span": "2001-02 to 2005-06",
           "position_group": "W",
           "role": "Interior Presence"
         }

@@ -360,6 +360,7 @@ class HistoricalProspectsPipeline(ProspectsPipeline):
         career = self.read_parquet_compat(self.career_features_path)
         
         logger.info("Adding similar NBA players and playstyle roles...")
+        self.draft_year_override = year
         prospects = self.add_similar_nba_players(prospects, career)
         prospects = self.add_prospect_roles(prospects)
         

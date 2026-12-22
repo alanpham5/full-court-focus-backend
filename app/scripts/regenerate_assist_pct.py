@@ -47,9 +47,11 @@ from analytics.player_profiles.features import (  # noqa: E402
 )
 from analytics.player_profiles.pipeline import copy_processed_outputs_to_static  # noqa: E402
 from analytics.player_profiles.season_profiles import career_apfv_from_seasons  # noqa: E402
+from analytics.player_profiles.player_indexes import read_pbp_features  # noqa: E402
 from analytics.player_profiles.similarity import (  # noqa: E402
+    build_career_similarity_index,
     build_similarity_embeddings,
-    build_similarity_index,
+    career_roles,
 )
 from analytics.player_profiles.storage import ProfileStorage, StorageConfig  # noqa: E402
 from parquet_io import read_parquet, write_teams_parquet  # noqa: E402
@@ -153,7 +155,7 @@ def main() -> None:
     storage.write_parquet("features/player_similarity_features.parquet", embedding_features)
     embeddings, _pca = build_similarity_embeddings(career, embedding_features)
     storage.write_parquet("embeddings/player_similarity_embeddings.parquet", embeddings)
-    similar = build_similarity_index(career, embeddings, embedding_features, k=K_SIMILAR)
+    similar = build_career_similarity_index(career, normalized, read_pbp_features(), career_roles(career), k=K_SIMILAR)
     storage.write_json("embeddings/player_similarity_index.json", similar)
 
     # 5. Profiles + metadata JSON (radar metrics, pfv, apfv, similar_players).

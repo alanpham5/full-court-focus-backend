@@ -139,6 +139,7 @@ class PossessionValueComponents(BaseModel):
     rebounding: float
     defense: float
     impact: float = 0.0
+    role: float = 0.0
 
 
 class PossessionValueDetails(BaseModel):
@@ -156,6 +157,16 @@ class ShotTypeValue(BaseModel):
     attempts: float
 
 
+class ShotZoneValue(BaseModel):
+    key: str
+    made: float
+    attempts: float
+    pct: Optional[float] = None
+    league_pct: Optional[float] = None
+    share: Optional[float] = None
+    league_share: Optional[float] = None
+
+
 class PlayTypeValue(BaseModel):
     key: str
     label: str
@@ -165,22 +176,37 @@ class PlayTypeValue(BaseModel):
     league_ppp: float
 
 
+class PossessionValuePart(BaseModel):
+    key: str
+    value: float
+    rate: Optional[float] = None
+    league: Optional[float] = None
+
+
 class PossessionValue(BaseModel):
     per36: float
+    raw_per36: float = 0.0
+    minutes_per_game: float = 0.0
     percentile: float
     total: float = 0.0
     components: PossessionValueComponents
     details: PossessionValueDetails = PossessionValueDetails()
     tracked: bool = False
     shots: list[ShotTypeValue] = []
+    zones: list[ShotZoneValue] = []
     play_types: list[PlayTypeValue] = []
     label: str = ""
     skill_ranks: dict[str, float] = {}
+    breakdown: dict[str, list[PossessionValuePart]] = {}
+    ranks: dict[str, dict[str, int]] = {}
+    height_group: Optional[str] = None
+    height_pool: int = 0
 
 
 class ValueMapPoint(BaseModel):
     id: int
     name: str
+    group: Optional[str] = None
     value: float
     scoring: float
     playmaking: float = 0.0
@@ -284,20 +310,51 @@ class PlayerSearchSuggestion(BaseModel):
     current_season: Optional[str] = None
 
 
+class LeaderSkill(BaseModel):
+    value: float
+    percentile: Optional[float] = None
+
+
+class LeaderAdvancedMetric(BaseModel):
+    value: float
+    display: str
+    percentile: Optional[float] = None
+
+
+class LeaderBadge(BaseModel):
+    id: str
+    label: str
+    tier: str
+    rank_text: str
+
+
+class LeaderAdvancedColumn(BaseModel):
+    key: str
+    label: str
+    category: str
+    unit: str
+    direction: str
+    definition: str
+
+
 class PlayerLeaderItem(BaseModel):
     player_id: int
     player_name: str
-    height: Optional[str] = None
-    weight: Optional[Union[str, int, float]] = None
+    team: Optional[str] = None
     role: Optional[str] = None
-    archetypes: list[str]
-    apfv: Optional[float] = None
-    value: Optional[float] = None
-    value_percentile: Optional[float] = None
-    value_total: Optional[float] = None
-    value_label: Optional[str] = None
-    box_score: dict[str, PlayerMetricValue]
-    skill_ratings: dict[str, float]
+    gp: int
+    mpg: float
+    minutes: int
+    value: float
+    value_raw: float
+    value_role: float
+    value_percentile: float
+    value_total: float
+    value_label: str
+    skills: dict[str, LeaderSkill]
+    box: dict[str, Optional[float]]
+    advanced: dict[str, LeaderAdvancedMetric]
+    badges: list[LeaderBadge]
 
 
 class PlayerLeadersResponse(BaseModel):
@@ -310,6 +367,7 @@ class PlayerLeadersResponse(BaseModel):
     roles: list[str]
     sort: str
     order: str
+    advanced_columns: list[LeaderAdvancedColumn]
 
 
 class LineupSearchPlayer(BaseModel):

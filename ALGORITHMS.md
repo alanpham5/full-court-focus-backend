@@ -4,7 +4,7 @@ This document specifies the four core quantitative systems in the backend:
 
 1. **PFV / APFV** — a single-number quality score for a player's statistical profile.
 2. **NBA-to-NBA similarity** — the `similar_players` lists in `player_profiles.json`.
-3. **Prospect-to-NBA similarity** — the `similar_nba_players` comps attached to draft prospects.
+3. **Prospects** — pre-draft generated points, the NBA projection, and the `similar_nba_players` comps attached to draft prospects.
 4. **Lineup synergy** — the synergy score, style vector, and historical-lineup matching for custom five-man units.
 5. **Possession Value Added** — a possession-ledger winning proxy with scoring split by shot type and play type (§5), plus the PBP-backed advanced profile (§6).
 
@@ -14,7 +14,7 @@ Sources of truth: `app/analytics/player_profiles/archetypes.py`, `app/analytics/
 
 ## 1. PFV and APFV
 
-PFV and APFV are a player's single-number quality scores. For established NBA players they measure **impact** and **versatility** (§1.1–1.2), engineered so the leaderboard correlates with plus-minus impact estimators (LEBRON, RAPTOR, RAPM). A legacy *polygon* PFV (§1.4) is retained for the prospect display and the two similarity caliber axes, which are tuned against it.
+PFV and APFV are a player's single-number quality scores. For established NBA players they measure **impact** and **versatility** (§1.1–1.2), engineered so the leaderboard correlates with plus-minus impact estimators (LEBRON, RAPTOR, RAPM). A legacy *polygon* PFV (§1.4) remains in code but no longer feeds similarity: NBA-to-NBA caliber (§2.3) and the prospect quality axis (§3.2) both moved to generated points on 2026-12-21.
 
 ### 1.1 PFV — impact and versatility
 
@@ -80,7 +80,7 @@ f_{\text{mpg}} = \left[\min\!\left(\tfrac{\text{MPG}}{24}, 1\right)\right]^{1.4}
 f_{\text{gp}} = \left[\min\!\left(\tfrac{\text{GP}}{25}, 1\right)\right]^{0.5},\;
 f_{\text{eff}} = \min\!\left(\tfrac{\mathrm{TS\%}}{0.60}, 1\right)$$
 
-($f_{\text{gp}}, f_{\text{eff}}$ default to 1 when GP or TS% is 0). Prospect APFV is then a height-bucketed rank with raw anchor (the normalization described in §1.4, curve exponent 2.2, anchor 0.50) across the combined prospect population. The prospect **similarity** quality axis (§3.2) still uses the legacy polygon metric, so swapping the display PFV/APFV to the impact model leaves prospect comps unchanged.
+($f_{\text{gp}}, f_{\text{eff}}$ default to 1 when GP or TS% is 0). Prospect APFV is then a height-bucketed rank with raw anchor (the normalization described in §1.4, curve exponent 2.2, anchor 0.50) across the combined prospect population. Prospect pages and the draft board now show the generated-points projection of §3.0 instead; this APFV is kept only in the stored prospect files.
 
 ### 1.3 Displayed playstyle metrics
 
@@ -94,7 +94,7 @@ The six ratings average to APFV (exactly, absent clipping), so **two players wit
 
 ### 1.4 Legacy polygon PFV (caliber axes)
 
-Retained in `archetypes.py::calculate_pfv` / `calculate_adjusted_pfv` / `calculate_apfv` / `calculate_apfv_batch[_by_height]`, and used only by the two similarity caliber axes — the prospect-to-NBA **quality** axis (§3.2) and the NBA-to-NBA **caliber** axis (§2.3) — which are tuned against this metric and intentionally left unchanged. (Both the NBA-player and prospect PFV/APFV *displays* now use the impact + versatility model of §1.1–1.2; only these similarity axes remain on the polygon. The `apfv` rank normalization below is also shared by the prospect display.)
+Retained in `archetypes.py::calculate_pfv` / `calculate_adjusted_pfv` / `calculate_apfv` / `calculate_apfv_batch[_by_height]`, and no longer used by similarity: the NBA-to-NBA caliber axis (§2.3) and the prospect quality axis (§3.2) both moved to generated points on 2026-12-21. (The `apfv` rank normalization below is still shared by the stored prospect APFV.)
 
 **Polygon PFV** measures the area of a player's six-axis radar polygon ($pts, reb, ast, blk, stl, ts$ as percentile radii $r_i$) relative to its maximum:
 
@@ -124,35 +124,45 @@ f_{\text{eff}} = \min\!\left(\tfrac{\mathrm{TS\%}}{0.60}, 1\right)$$
 
 ## 2. NBA-to-NBA similarity
 
-Built in `analytics/player_profiles/similarity.py::build_similarity_index`. For each pair of NBA players $(i, j)$ the composite score is a product of soft affinity terms — any one term can veto an otherwise close match:
+Career lists are built in `analytics/player_profiles/similarity.py::build_career_similarity_index` and season lists in `season_similarity.py::similar_seasons_index`. Both read the same features from `similarity_features.py`. For each pair $(i, j)$ the composite score is a product of soft affinity terms, so any one term can veto an otherwise close match:
 
 $$S(i, j) = A_{\text{play}} \cdot A_{\text{size}} \cdot A_{\text{caliber}} \cdot A_{\text{era}} \cdot A_{\text{role}} \cdot A_{\text{arch}}.$$
 
-Each player's top $k = 10$ scores become their `similar_players` list, sorted descending.
+Each player's top $k = 10$ career scores become their `similar_players` list in `player_profiles.json`. Season lists keep 4.
 
-### 2.1 Playstyle affinity
+### 2.1 Playstyle affinity (rebuilt 2026-12-21)
 
-Twelve features in career-percentile space $x \in [0,1]^{12}$:
+Forty-one features, each a percentile in $[0, 1]$, in eight groups:
 
-```
-pts_per36, reb_per36, ast_per36, blk_per36, stl_per36, tov_per36,
-fg3a_rate, fta_rate, ts_pct, efg_pct, ast_pct, mpg
-```
+| Group | Features | Available from | Group weight |
+|---|---|---|---|
+| Box | pts, reb, ast, blk, stl, tov per 36; 3PA rate, FTA rate, TS%, eFG%, assist %, minutes per game | 1996-97 | 1.0 × per-feature weights $(1.0, 1.9, 1.7, 1.6, 1.2, 0.5, 1.9, 1.1, 0.7, 0.6, 2.1, 0.6)$ |
+| Shot profile | rim rate, mid-range rate, short mid-range rate, unassisted share of makes, fast-break share of points | 1996-97 | 1.0 |
+| Creation | usage, self-created share | 1996-97 | 1.0 |
+| Rebounding | offensive and defensive rebound rate | 1996-97 | 1.5 |
+| Defense | rim points saved, deflections, charges | 2013-14 / 2015-16 | 1.0 |
+| Passing | hockey assists | 2013-14 | 1.0 |
+| Tracking | drives per 36, dribbles per touch, pull-up share, touches per 36, screen assists per 36, corner-three share | 2013-14 | 1.0 |
+| Play types | share of possessions in each of the ten Synergy play types | 2015-16 | 1.0 |
 
-with diagonal weight vector
+Seasons rank each feature within that season's rotation pool. The advanced-metric features use the stabilized percentiles from the advanced profile. A player with any play-type data has 0 for the play types where they didn't qualify, since the shares sum to 100%. Careers use the advanced profile's career percentiles, with minutes-weighted (shot profile: attempt-weighted; play types: possession-weighted) career averages ranked across the career pool.
 
-$$w = (1.0,\, 1.9,\, 1.7,\, 1.6,\, 1.2,\, 0.5,\, 1.9,\, 1.1,\, 0.7,\, 0.6,\, 2.1,\, 0.6)$$
+**Missing data.** A feature counts only when both players have it, and the distance is the weighted mean over those shared features, rescaled to the old 17-feature scale:
 
-(high-signal stylistic axes — rebounding, three-point volume, assist share, rim protection, creation — dominate; volume and efficiency nudge). The affinity is a Laplacian kernel on weighted Euclidean distance:
+$$d_{\text{play}}(i,j) = \sqrt{W_{\text{ref}} \cdot \frac{\sum_k m_{ik} m_{jk} w_k^2 (x_{ik} - x_{jk})^2}{\sum_k m_{ik} m_{jk} w_k^2}}, \qquad A_{\text{play}} = \exp\!\left(-\frac{d_{\text{play}}}{\beta}\right), \quad \beta = 2.2,$$
 
-$$d_{\text{play}}(i,j) = \lVert w \odot (x_i - x_j) \rVert_2, \qquad
-A_{\text{play}} = \exp\!\left(-\frac{d_{\text{play}}}{\beta}\right), \quad \beta = 2.2.$$
+where $m$ marks a present feature and $W_{\text{ref}} = \sum w^2$ over the twelve box and five shot features. So a 1998 season is compared with a 2024 season on what both have, and the missing tracking data neither pulls them together nor pushes them apart.
 
-**Shot profile (added 2026-12-21).** Five play-by-play shot-profile features join the twelve, each at weight 1.0 in the same percentile space: rim rate, mid-range rate, short mid-range rate (all share of field-goal attempts, weighted by attempts), unassisted share of makes and fast-break share of points (weighted by makes). They exist for every season since 1996-97 and are attached from `player_pbp_features.parquet` when the index is built. Test: each player's career is split into even and odd seasons (1251 players with ≥ 800-minute seasons in both halves), and the even half is matched against all odd halves. With the twelve box features the player's own other half is the nearest match 59% of the time (top five: 78%); adding the shot profile raises this to 71% (86%). Corner-three share added nothing and was left out. Season comparisons (`?season=`) pick this up live, and the career lists in `player_profiles.json` were rebuilt with it (only `similar_players` was rewritten). Seventeen features spread distances further apart, so the display normalizer dropped from 1.45 to 1.22 to keep scores on the old scale (median top match 43, was 42). This changes no ranking.
+**Validation.** Test: each rotation player-season is matched against the next season's rotation players, and the score is where the player's own next season ranks (mean reciprocal rank, 1996-97 through 2026-27). Group weights were tuned by coordinate search on odd-numbered seasons and checked on even-numbered ones (0.760 to 0.761, so the weights generalize but tuning barely matters; equal weights are near optimal). Dropping any group lowers the score: box −0.140, shot profile −0.056, play types −0.017, rebounding −0.008, defense −0.007, tracking −0.007, creation −0.004, passing −0.001.
 
-### 2.1b Season comparisons across every season (added 2026-12-21)
+| Style only (no caliber) | MRR, 1996-97 to 2012-13 | MRR, 2015-16 on |
+|---|---|---|
+| Old 17 features | 0.749 | 0.697 |
+| New 41 features | 0.759 | 0.797 |
 
-`?season=` views compare that player-season against every rotation player-season since 1996-97 (`analytics/player_profiles/season_similarity.py`), not just the same season. Rotation means at least 1000 minutes, scaled down for a season in progress. All 7,800 qualifying rows go in one pool. Each feature is the within-season percentile, the shot profile is that season's, and caliber is ranked within the season, so a 1999 season and a 2024 season are compared by where each stood in its own league. The affinities, weights and era reward are the same as above. Each comparison player appears once, at their closest season, and the payload carries that `season`. The pool takes about 11 seconds to build; it is warmed in a background thread at startup, and each query takes about 2 ms. Because a larger pool contains closer matches, its display normalizer is 1.5, which puts the median top match near 40 with about 1% at the 78 ceiling. Profiles show 4 comparisons, both career and season.
+### 2.1b Season comparisons across every season
+
+`?season=` views compare that player-season against every rotation player-season since 1996-97, not just the same season. Rotation means at least 1000 minutes, scaled down for a season in progress. Each feature is ranked within its own season, so a 1999 season and a 2024 season are compared by where each stood in its own league. Each comparison player appears once, at their closest season, and the payload carries that `season`. Scores are computed in blocks of 512 query rows with matrix products, so all 15,051 lists build in about 9 seconds and ship precomputed in `player_indexes.json.gz` (`similar_seasons`). Display normalizer 1.47.
 
 ### 2.2 Size affinity
 
@@ -165,13 +175,22 @@ $$A_{\text{size}} = \left[
 
 A six-inch height mismatch costs roughly 12 percent.
 
-### 2.3 Caliber affinity
+### 2.3 Caliber affinity (rebuilt 2026-12-21)
 
-$q \in [0,1]$ is each player's caliber, computed by `_caliber_array` as the **legacy** adjusted polygon PFV (§1.4) over seven core axes ($pts, reb, ast, blk, stl, ts, mpg$ in global-percentile space), normalized to a height-bucketed rank. This is a workload-aware caliber for matching, and is deliberately distinct from the headline impact APFV of §1.2 — keeping the tuned similarity behavior stable. With $\sigma_q = 0.35$:
+$q \in [0,1]$ is the player's generated-points percentile (§5.1): for seasons, the role-adjusted rank in that season's rotation pool; for careers, the rank in the ≥ 3000-minute career pool. It replaced the legacy polygon PFV, which was built from the same box stats as the playstyle features and so mostly repeated them. With $\sigma_q = 0.55$:
 
 $$A_{\text{caliber}} = \exp\!\left(-\frac{(q_i - q_j)^2}{2\sigma_q^2}\right).$$
 
-The sigma is broad by design so role-player and star versions of the same archetype still match.
+The sigma was picked against the old setup on two measures: self-retrieval (above, with caliber on) and the mean gap in generated-points percentile between a season and its four closest same-season comps.
+
+| Setup | Top-4 value gap | MRR, 1996-97 to 2012-13 | MRR, 2015-16 on |
+|---|---|---|---|
+| Old features, polygon caliber, $\sigma = 0.35$ | 14.6 pts | 0.637 | 0.624 |
+| New features, value caliber, $\sigma = 0.35$ | 6.4 pts | 0.601 | 0.638 |
+| New features, value caliber, $\sigma = 0.55$ | 9.0 pts | 0.690 | 0.731 |
+| New features, value caliber, $\sigma = 1.0$ | 13.5 pts | 0.752 | 0.792 |
+
+At 0.55 comps are closer in value and in style than before. Known career pairs mostly moved up: Gobert and DeAndre Jordan went from 4th and 5th in each other's lists to 1st and 1st, Kidd and Rondo from outside the top 60 to 23rd and 26th, Klay Thompson and Ray Allen from 28th and 56th to 17th and 40th, Kawhi Leonard and Paul George from 4th and 6th to 3rd and 3rd. Jokić and Sabonis slipped from 7th and 31st to 13th and 46th.
 
 ### 2.4 Cross-era reward
 
@@ -193,13 +212,60 @@ where $\mathcal{A}_i$ is player $i$'s set of box-score archetypes. Shared archet
 
 Raw composites fall roughly in $[0, 1.6]$ (the multiplicative bonuses exceed 1). The displayed percentage is
 
-$$\text{display} = 78.0 \cdot \left[\mathrm{clip}\!\left(\frac{S}{1.45},\, 0,\, 1\right)\right]^{2.0},$$
+$$\text{display} = 78.0 \cdot \left[\mathrm{clip}\!\left(\frac{S}{1.19},\, 0,\, 1\right)\right]^{2.0},$$
 
-a soft ceiling at 78 so only true-twin pairs read at the top and typical top-10 entries land in the 40–70 range.
+a soft ceiling at 78 so only true-twin pairs read at the top and typical top-10 entries land in the 40–70 range. The normalizer (1.19 for careers, 1.47 for seasons) is set so the median top match stays where it was before the 2026-12-21 rebuild (careers 43, seasons 35); `lineup_synergy` reads these percentages.
 
 ---
 
-## 3. Prospect-to-NBA similarity
+## 3. Prospects: generated points, projection and NBA comparisons
+
+### 3.0 Prospect generated points and NBA projection (added 2026-12-21)
+
+Built in `analytics/prospect_model.py` and `pipelines/prospect_model_pipeline.py`. Rebuild with `scripts/build_prospect_model.py [--refresh-current]`; it writes `data/static/prospect_model.json.gz`, which `GET /draft/{id}` serves as `generated_value`, `projection`, `outcome`, `value_map` and `projection_meta`, and `GET /draft/prospects` serves as `projection`, `rotation_chance`, `generated_per36` and `generated_percentile`. A prospects pipeline `run()` rebuilds the model and recomputes comps after a scrape. The radar-based prospect APFV no longer feeds anything prospect pages show.
+
+**Input season.** The final pre-draft season row from the prospect's RealGM profile (age, games, minutes, points, shots, offensive and defensive rebounds, assists, steals, blocks, turnovers, fouls). Historical classes are read from the `data/historical/players` cache; the current class is fetched into the same cache (links in `data/historical/current_class_{year}_links.json`). Coverage: 1,181 of 1,193 drafted prospects from 2007–26 and 97 of 97 in the current class.
+
+**Ledger.** The NBA possession ledger (§5.1) applied to that season. The average possession value $\mathrm{ppp}$ is the draft class's own points per possession, and every credit uses the NBA constants:
+
+| Skill | Parts (per 36) |
+|---|---|
+| Scoring | volume $(\mathrm{ppp}-b)\,s$, efficiency $\mathrm{PTS}-\mathrm{ppp}\,s$, with $s=\mathrm{FGA}+0.44\,\mathrm{FTA}$ and $b$ the usage-relieved break-even |
+| Playmaking | assists $0.75\,\mathrm{ppp}\,\mathrm{AST}$ (no hockey assists pre-draft) |
+| Rebounding | offensive $0.5\,\mathrm{ppp}\,\mathrm{OREB}$, defensive $0.25\,\mathrm{ppp}\,\mathrm{DREB}$ |
+| Defense | blocks and steals $\mathrm{ppp}$ each, fouls $-0.5\,\mathrm{ppp}$ |
+| Turnovers | $-\mathrm{ppp}\,\mathrm{TOV}$ |
+
+There are no play-by-play, impact or role terms. Percentiles rank every skill and part among all prospects since 2007, and within the height group, after a 300-minute pull toward the average.
+
+**Matching to NBA careers.** A prospect is linked to an NBA player by draft year and pick (`DRAFT_YEAR`, `DRAFT_NUMBER` in the season features), with name matching as the fallback. Name-only matching had missed 25 drafted players in the top 40 picks (Yi Jianlian, Herb Jones, Nic Claxton, Moe Wagner and others), whose careers counted as zero.
+
+**Projection (career target, rebuilt 2026-12-21).** The target is NBA career value: $\sum_{\text{all seasons}} \max(0, \mathrm{PVA}_{36} - f)\cdot \mathrm{MIN}/36$, with $f$ the 5th percentile of NBA seasons of 250+ minutes ($\approx -2.05$). Prospects who never played score 0. The target is ranked within each class, so the 2023 class (three-plus seasons) is compared only with itself. Training uses drafted prospects from 2007–23, the classes with at least four NBA seasons begun (latest season start − 3). Draft position is never an input.
+
+The score is the equal-weight average of three models (added SVR 2026-12-21):
+- **Ridge** (standardized, $\alpha$ by CV) on 15 inputs: the nine ledger parts plus turnovers; age, height, weight, minutes a game and games; college versus pro.
+- **Gradient boosting** (`HistGradientBoostingRegressor`, 400 trees, learning rate 0.02, 6 leaves, 30 per leaf, L2 2.0) on those inputs plus shooting (free-throw and three-point percentage shrunk toward 72% / 33% with 30 / 40 attempt priors, three-point and free-throw rates), raw per-36 rates (points, threes, assists, rebounds, steals, blocks, fouls, turnovers), age squared, age × ledger total, BMI and season minutes.
+- **Support vector regression** (RBF kernel, $C = 0.1$, $\epsilon = 0.1$, standardized) on the ridge inputs, adding gentle nonlinearity in age and minutes.
+
+Rows whose per-game minutes imply more than 45 points per 36 are data errors (Jay Scrubb, 2020, 2.2 minutes a game) and get the class median minutes.
+
+**Roster talent (added 2026-12-21).** `drafted_teammates` counts other prospects from the same college in the same class (past classes: drafted players; the current class: board prospects scaled by 60 ÷ class size), plus `minutes_x_teammates`. Both enter all three models as the "Teammates in the class" driver. Role-limited players on stacked rosters were under-rated (Booker at Kentucky 2015: 21.5 minutes a game behind four other draftees). Out of sample before the correction stage: within-class 0.477 → 0.486 (better in 10 of 17 classes), projected top-5 busts 37 → 29, Booker 35th → 47th, Brunson 25th → 46th. Not adopted: age × pro play, minutes × pro play and per-36 × pro play (0.478, 8 of 17 classes better); FT% × three-point rate in the linear models (0.472); a bench-minutes × teammates term alone (0.476–0.478). The trade-off is that starters on stacked rosters also rise: Bagley 88th → 95th and Josh Jackson 92nd → 96th after the correction.
+
+**Top-end correction (added 2026-12-21, against busts).** Out of sample, the blend over-rated top prospects whose production came from offensive rebounds, interior efficiency, a heavy build and fouls (Okafor, Bagley, Derrick Williams, Portis), and under-credited skill signals (FT%, three-point rate, assists, turnovers as a creation proxy). A second ridge ($\alpha = 30$, standardized) is fitted on the blend's *out-of-class* residuals for training rows whose blend score is in the top 20%, using FT%, 3P%, 3PA rate, true shooting, assists, turnovers, offensive rebounds, fouls and steals per 36 and BMI (widened later the same day to also read age, blocks, defensive rebounds, points, minutes, teammates and height). Its prediction is added only to rows whose blend score clears that same top-20% threshold, and its contributions join the drivers. Each fold builds its residuals with its own inner leave-one-class-out, so past-class projections stay fully out of sample. Nested validation (2007–23): projected top 5 per class scoring below their class's 70th career percentile fell from 37 to 26 of 85, and the top-5 mean career percentile rose from 72.4 to 77.9 (better in 12 classes, worse in 4), with within-class correlation 0.477 → 0.480. Not adopted: raising the career-value floor to the 25th or 50th percentile (busts barely moved, within-class fell to 0.464–0.473), size × steals/blocks, size × assists and size × FT interactions (0.484 within-class but no bust change), and top-weighted sample weights (within-class fell to 0.461–0.469).
+
+**Rotation chance** is a logistic model on the ridge inputs for $\ge 4{,}000$ NBA minutes in the first four seasons. The displayed percentile ranks the score against the training prospects' out-of-sample scores. Past classes are always projected with their own class left out. **Drivers** average, with the same weights, each input group's ridge contribution $100\,\beta_k (x_k-\mu_k)/\sigma_k$ and its boosted and SVR occlusion effects (the change in prediction when the group's inputs are set to the training median), in percentile points.
+
+Leave-one-class-out validation against career value (labels from the slot matching above):
+
+| Model (classes 2007–22, n = 947) | Rank corr. with career value | Within-class corr. | Projected top 10 with 4,000+ minutes in 4 seasons | Rotation AUC |
+|---|---|---|---|---|
+| Draft position (reference, not used) | 0.64 | — | — | — |
+| Previous ridge on early value (first 4 seasons) | 0.449 | 0.454 | 68.8% | 0.721 |
+| Ridge + boosting on career value | 0.469 | 0.472 | 68.8% | 0.721 |
+
+On all training classes 2007–23 (n = 1,005) ridge + boosting scored 0.468 (within class 0.470), top 10 68.2%, AUC 0.717. The three-model blend scored 0.474 (within class 0.480), top 10 67.1%, AUC 0.724. With the top-end correction it scored 0.475 (within class 0.486), top 10 70.0%, top-5 mean career percentile 76.3, AUC 0.724. With roster talent added it scored 0.482 (within class 0.487), top 10 71.2%, top-5 mean career percentile 77.5. **With the correction widened to also read age, blocks, defensive rebounds, points, minutes, teammates and height, the shipped model scores 0.484 (within class 0.491), top 10 72.9%, top-5 mean career percentile 77.6, AUC 0.734.** Gem and bust benchmark (nested, 2007–23): projected top-5 busts 28 of 85, projected top-10 below the class median 26 of 170, 63% of eventual top-10% careers projected in the class top 25%, and 37% of those picked 15th or later. Tested for gems and not adopted: a star-probability classifier blended in (one more late star of 38, one more bust), upside (80th-percentile) and downside (20th-percentile) quantile models, and band corrections for the 40–80% and 50–80% ranges (late stars found fell to 29%)., against 0.64 for draft position. Model sweep (within class, ridge alone 0.457): elastic net 0.419, Bayesian ridge 0.467, spline additive 0.462, kernel ridge 0.470, SVR 0.470–0.477, small MLP 0.466, random forest 0.435, extra trees 0.428, boosting with 16 leaves 0.411 — more flexible models overfit about 1,000 players. Competition tiers (power conference, mid-major, low-major, junior college, Europe senior and development, NBL/CBA, G League) built from school and club were tested and not used: 0.476 as indicators, 0.482 as one level scale, against 0.480 without. Tested and not adopted (within-class rank correlation with career value, ridge on career value = 0.457): shooting features in the ridge (0.449), raw rates (0.450), age and size interactions (0.441), class year and share of games started (0.437), a smoothed school effect (0.450), nationality (0.451), weighting classes by career maturity (0.456), a target averaging early and career value (0.457), boosting alone (0.40–0.44). Every pre-draft season was also fetched from RealGM (1,290 profiles, 2026-12-21; fetcher and cache since removed) and tested: number of seasons, prior minutes, career-long FT% and 3P%, minutes-weighted career production, previous-season production and year-over-year change in each skill. Added to the boosted model they moved within-class correlation by +0.006 (better in 11 of 17 classes), which is noise, so they are not used. The remaining gap to draft position is scouting the box score can't see.
+
+### 3.0b Prospect-to-NBA comparisons
 
 Built in `pipelines/prospects_pipeline.py::compute_similarity_matrix` (scoring) and `_build_similarity_payload` (display selection). The scoring path is shared verbatim with the offline tuner (`scratch/tune_points.py`), so the evaluated space and the production space are identical by construction.
 
@@ -221,10 +287,10 @@ pts_per36, reb_per36, ast_per36, blk_per36, stl_per36,
 fg3a_rate, fta_rate, ts_pct, ast_pct, mpg,
 stocks        = stl_per36 + blk_per36,
 scoring_load  = pts_per36 * (1 - clip(ast_pct, 0, 1)),
-quality       = APFV of the player within their own pool
+quality       = projection percentile (prospect) / career generated-points percentile (NBA)
 ```
 
-The **quality** axis is the absolute-caliber rank — the legacy adjusted polygon PFV/APFV of §1.4, ranked across the whole pool rather than within a height bucket (`SIMILARITY_COMP_QUALITY_BUCKET = False`), so it preserves absolute rather than position-relative caliber. (It uses the legacy metric, not the impact APFV of §1.2, so the tuned comp behavior is unchanged.) It is the unit that prevents an elite, balanced prospect from collapsing onto generic same-shape journeymen.
+The **quality** axis is the absolute-caliber rank. Since 2026-12-21 a prospect's quality is their projection percentile (§3.0; out of sample for past classes) and an NBA player's is their career generated-points percentile (§5.1); both are ranked across the whole pool, not within a height bucket. It replaced the legacy polygon APFV of §1.4. On the points metric (§3.5) the swap scores 1,063 vs 1,066 for the polygon and raises counterpart-in-top-7 from 264 to 271 of 500, with no other retuning. It is the unit that prevents an elite, balanced prospect from collapsing onto generic same-shape journeymen.
 
 The NBA pool is players with $\ge 200$ career games; the prospect pool is the prospect's own draft class (the full board of roughly 60 players). For each feature $f$ with raw value $v$:
 
@@ -284,6 +350,16 @@ The tuner maximizes total points, breaking ties by counterpart top-7 recall and 
 | **`hybrid`, gaussian (`v4_hybrid`, active)** | **1208 (27.4%)** | **57.8%** | **4** |
 
 A pure z-score foundation roughly halves counterpart recall: standardization is sensitive to the skewed, small-sample distributions of college box scores, where empirical rank is robust. The hybrid keeps the percentile core and adds a z-score block, which strictly improves all three metrics over the percentile engine. Re-running the tuner with `--norm` reproduces each row.
+
+**Check after the NBA similarity rebuild (2026-12-21).** §3.4 smoothing and the one-hop points both read NBA top-7 lists, so the shipped foundation was re-scored on the old and new `player_profiles.json` with the same evaluation code (500 prospects, 2007–2023 classes). That code was the compiled copy of `tune_points.py`, because the source file on disk is partly blank. Its baseline differs from the table above (835 vs 1208), so compare rows within this table only.
+
+| $\lambda$ | Old lists: points, top 7, one-hop, median rank | New lists: points, top 7, one-hop, median rank |
+|---|---|---|
+| 0.25 | 828, 278, 272, 5 | 1025, 281, 463, 5 |
+| **0.35 (shipped)** | **835, 265, 305, 6** | **1066, 264, 538, 5** |
+| 0.45 | 804, 244, 316, 8 | 1071, 248, 575, 8 |
+
+Direct hits are unchanged and one-hop points rise by 76%: the prospect's real counterpart now shows up far more often among its comps' own comps. $\lambda = 0.35$ stays. 0.45 scores 5 more points but loses 16 direct hits and pushes the median rank from 5 to 8. Stored prospect comps change only when they are regenerated.
 
 ### 3.6 Display selection
 
@@ -495,7 +571,44 @@ A player who used every possession for an above-break-even score and ended every
 
 For a season still in progress the 1000-minute rotation bar scales with how far the season has gone: it is 1000 × min(1, season minutes leader / 2000). Completed seasons all have a leader above 2000 minutes, so they are unaffected; an in-progress season ranks players against its own regulars instead of against an empty pool.
 
-**Display percentile.** Per season, PVA is stabilized toward the rotation mean with a 500-minute prior, $(\text{MIN}\cdot\text{PVA} + 500\,\overline{\text{PVA}})/(\text{MIN} + 500)$, and ranked against rotation players. Career PVA is the minutes-weighted mean of season PVA, ranked against players with ≥ 3000 career minutes (same prior).
+**Role and sample adjustment (added 2026-12-21).** The raw ledger above is a per-minute rate, and before this adjustment it put bench specialists in the top 15. In 2025-26 that included Robert Williams III at 17 minutes a game, Paul Reed at 14, Joan Beringer at 8, and Ty Jerome after 339 minutes. The headline PVA is now an estimate that treats minutes as information: coaches see what the box score misses, and a short sample is noisy.
+
+$$\begin{aligned}
+d &= \text{PVA}_\text{raw} - 0.1\,\max(0,\ 32 - \text{MPG})\\
+\hat d(\text{MPG}) &= a_s + b_s\,\text{MPG} \quad\text{(per season, least squares weighted by minutes; MPG capped at 40)}\\
+\text{PVA} &= \frac{\text{MIN}\cdot d + 500\,\hat d(\text{MPG})}{\text{MIN} + 500}
+\end{aligned}$$
+
+The first line takes 0.1 points per 36 off for every minute a game below 32. Bench minutes come against bench units and in short, fresh stints. The other two lines shrink the result toward what players in the same minutes role produced that season, with a 500-minute prior. The difference, PVA − PVA_raw, is booked as a seventh component, `role`, so the components still sum to the headline. The payload adds `raw_per36` and `minutes_per_game`. Stars get a small negative `role` too (Jokić −2.2 in 2025-26), because even 2,000 minutes do not fully settle a per-36 rate. In-progress seasons shrink more, since nobody has many minutes yet.
+
+All rows below use the lagged team test from the Validation paragraph, with each row's value replacing that test's own shrinkage unless the row says otherwise:
+
+| Value used | Predicts next-season net rating, 1997-98 on (r) | 2014-15 on (r) |
+|---|---|---|
+| Raw ledger, unshrunk | 0.727 | 0.752 |
+| Raw ledger, 600-minute shrink to replacement (the test as published) | 0.732 | 0.747 |
+| Flat prior toward the rotation mean (500 minutes) | 0.716 | 0.729 |
+| Role prior only (500 minutes) | 0.742 | 0.754 |
+| **Role prior + bench discount (shipped)** | **0.740** | **0.752** |
+
+The predictive gain is modest: about +0.01 r over the whole sample and none since 2014-15. A flat prior, the old display stabilization, does worse than either. The grid ranged over prior minutes 250–2500, a penalty of 0–0.5 per minute and a reference of 24–32 MPG, and the optimum is flat. On its own the role prior predicts 0.002 r better than the shipped version, but it still leaves 2025-26 bench bigs at 8th (Robert Williams III) and 14th (Mitchell Robinson). With the discount they rank 18th and 25th. So the discount costs about 0.002 r, which is noise, and it buys rankings that do not reward short stints.
+
+Bench production is not fake on average: bench players promoted by 7 or more minutes a game kept, and even raised, their per-36 the next season (+1.1). The adjustment is not a claim that bench numbers collapse. It ranks players by the best estimate of their value given everything known, and how much the coach trusts them is part of that.
+
+The lineup model (§4.4b) still reads the unadjusted ledger percentile (`pva_ledger_percentile`, the old flat 500-minute stabilization). It was trained and its scores cached on that input, and rotation-player percentiles move by about 8 points on average under the new value.
+
+**Display percentile.** Per season, the role-adjusted PVA is ranked against rotation players. Career PVA is the minutes-weighted mean of season PVA, stabilized toward the pool mean with a 500-minute prior and ranked against players with ≥ 3000 career minutes.
+
+**Leaderboard** (`GET /players/leaders`, `analytics/player_profiles/leaderboard.py`). The leaderboard is built from season box totals plus the precomputed value and advanced indexes. Players qualify at 300 minutes in a season (scaled by season progress, as for the rotation bar) or 1000 career minutes. Each row carries:
+
+- GP, MPG and minutes
+- adjusted and raw PVA with the role adjustment, and the season or career total
+- the four skill components with their ranks
+- the per-game box score: PTS, REB, AST, STL, BLK, TOV, FG%, 3P%, FT% and TS%
+- every advanced-profile metric (value, display and percentile)
+- up to three badges
+
+`advanced_columns` lists the advanced metric specs for the client. Sort keys are `value`, `value_total`, `value_raw`, `gp`, `mpg`, `skill_*`, `box_*` and `adv_*`. Skill and advanced sorts use the stabilized percentile, so a 200-minute sample cannot top a column, and rows without the metric go last.
 
 **Validation** (1996-97 to 2025-26, 892 team-seasons). For each team-season, each player's *previous*-season value (shrunk to the 20th-percentile replacement level with a 600-minute prior; rookies at replacement) is weighted by their current minutes, and the resulting roster score is correlated with the team's actual net rating:
 
@@ -565,11 +678,31 @@ Each row carries `points`, `made` and `attempts` per 36. Restricted-area makes a
 
 **Skill ranks** (`possession_value.skill_ranks`). Scoring, playmaking, rebounding and defense are ranked separately, each as a percentile of its per-36 component within the season's rotation pool (careers: the ≥ 3000-minute pool), after stabilizing toward the pool mean with a 500-minute prior. The four skills share one unit, so none is weighted above another; the page headline names every skill in the top 25% ("Top 1% in playmaking and scoring, top 4% in rebounding") instead of a count out of four. Turnovers and on-court impact stay unranked rows.
 
+**Skill parts** (`possession_value.breakdown`, added 2026-12-21). Each skill splits into parts that sum exactly to it, in the same per-36 unit:
+
+| Skill | Part | Points per 36 | `rate` / `league` |
+|---|---|---|---|
+| Scoring | `volume` | $(\lambda - \lambda_u)(\text{FGA} + 0.44\,\text{FTA})$, the usage-relief allowance (negative for below-average usage) | possessions used per 36 / rotation mean |
+| | `efficiency` | $\text{PTS} - \lambda(\text{FGA} + 0.44\,\text{FTA})$, points above a league-average possession on the same shots | true shooting / league true shooting |
+| Playmaking | `assists` | $0.75\,\lambda\,\text{AST}$ | assists per 36 |
+| | `hockey_assists` | the hockey-assist term (§5.1b; 0 before 2013-14) | secondary assists per 36 (null before tracking) |
+| Rebounding | `offensive` | $0.5\,\lambda\,\text{OREB}$ | per 36 |
+| | `defensive` | $0.25\,\lambda\,\text{DREB}$ | per 36 |
+| Defense | `blocks` | $\lambda\,\text{BLK}$ + rim protection | blocks per 36 |
+| | `steals` | $\lambda\,\text{STL}$ + deflections + charges | steals per 36 |
+| | `fouls` | $-0.5\,\lambda\,\text{PF}$ | fouls per 36 |
+
+Fouls are a third defensive part, so that the parts still add up to the defense number. Careers use the minute-weighted mean of season parts and rates; rates that are missing in a season (hockey assists before 2013-14) are skipped rather than counted as zero. The card shows the parts on one line under each skill label, with the per-36 rates in the hover text. The dot strip is half height on those rows, so the card stays the same size.
+
+**Percentile views** (`possession_value.ranks`, `height_group`, `height_pool`). The card has a toggle between points, percentiles against the league and percentiles against the player's height group. Height groups are guards (6-3 and under), wings (6-4 to 6-8), bigs (6-9 to 6-11) and centers (7-0 and up). These are the `height_bucket` cut points, using the latest listed height from season data, then `player_profiles.json`. `ranks.league` and `ranks.height` each hold `total`, the six ranked components (the four skills, `ball_security`, `impact`) and every part as `skill.part`. The pools are the season's rotation players, or the ≥ 3000-minute career pool, restricted to the group for `height`. Components and parts are stabilized the same way as the skill ranks (500-minute prior toward the pool mean). `total` is the plain rank of the role-adjusted value, matching `percentile`. Role and sample size has no rank. A part with no measured rate (hockey assists before 2013-14) is left out. In the height view, value-map points carry `group`, so the dot strips show only that group.
+
 **Display.** Shot types are drawn on a half court with each zone shaded by its points above average (orange above, red below); play types are listed most to least by share, sized by share, with a points-per-play chip against the league.
 
 **Other payload changes.** `possession_value.total` is generated points over the season (per-36 × minutes ÷ 36; career: summed over seasons), shown as the hero's season or career total and as the `value_total` leaders column. `possession_value.label` names the two largest positive sources in points ("+7.4 from playmaking, +7.4 from scoring"). `value_map` lists up to 320 rotation players (or the ≥ 3000-minute career pool) with `value` (PVA per 36) and the four skill components `scoring`, `playmaking`, `rebounding`, `defense`, which draw the league dot strips. `impact_timeline` points carry `pva_total` instead of value sources.
 
 **Prospects** (`scoring_by_shot` on `GET /draft/{id}`). College box scores have no shot zones, so prospects get `twos`, `three` and `free_throw` per 36 against $b$ = total points ÷ (FGA + 0.44 FTA) over every prospect since 2007 (about 1.17), each with a percentile in that pool.
+
+**Shot zone heatmap (added 2026-12-21).** `possession_value.zones` carries the six NBA shot-location zones (restricted area, paint outside it, mid-range, left and right corner three, above-the-break three; 1996-97 on, from `shot_zones.parquet` via `pbp_features._zones`) plus free throws. Each zone has makes and attempts per 36, field goal percentage, the league percentage on the same attempts ($\sum \text{FGA}_s \cdot \text{lg\%}_s / \sum \text{FGA}_s$ over the player's seasons), the player's share of zone attempts and the league share over the same seasons. Free throws use FT% and FTA per FGA. The court colors each zone green when FG% is 2+ points above league, red when 2+ below, yellow otherwise; opacity is $\mathrm{clip}(0.1 + 0.3\cdot\text{share}/\text{league share}, 0.1, 0.75)$. Seasons without zone data fall back to the shot-type court.
 
 ## 6. Advanced profile (play-by-play era)
 

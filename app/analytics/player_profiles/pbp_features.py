@@ -6,6 +6,14 @@ import numpy as np
 import pandas as pd
 
 KEY = ["PLAYER_ID", "SEASON"]
+SHOT_ZONES = {
+    "restricted_area": "Restricted Area",
+    "paint": "In The Paint (Non-RA)",
+    "midrange": "Mid-Range",
+    "left_corner3": "Left Corner 3",
+    "right_corner3": "Right Corner 3",
+    "above_break3": "Above the Break 3",
+}
 PLAY_TYPE_LABELS = {
     "isolation": "Isolation",
     "prballhandler": "Pick-and-roll handler",
@@ -73,6 +81,12 @@ def _zones(season_dir: Path, season: str) -> pd.DataFrame | None:
     three_fga = zone("Corner 3", "FGA") + zone("Above the Break 3", "FGA")
     out["corner3_share"] = 100 * _safe_div(zone("Corner 3", "FGA"), three_fga)
     out["rim_fg_pct"] = 100 * _safe_div(out["rim_fgm"], out["rim_fga"])
+    for key, name in SHOT_ZONES.items():
+        made, attempts = zone(name, "FGM"), zone(name, "FGA")
+        out[f"zone_{key}_fgm"] = made
+        out[f"zone_{key}_fga"] = attempts
+        out[f"zone_{key}_lg_pct"] = made.sum() / attempts.sum() if attempts.sum() > 0 else np.nan
+        out[f"zone_{key}_lg_share"] = attempts.sum() / total_fga.sum() if total_fga.sum() > 0 else np.nan
     return out
 
 

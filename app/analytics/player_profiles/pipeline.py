@@ -28,7 +28,8 @@ from analytics.player_profiles.nba_client import EndpointResult, NbaStatsClient
 from analytics.player_profiles.player_indexes import rebuild_player_indexes
 from analytics.player_profiles.season_profiles import career_apfv_from_seasons
 from analytics.player_profiles.seasons import current_season_start, seasons_since_1996
-from analytics.player_profiles.similarity import build_similarity_embeddings, build_similarity_index
+from analytics.player_profiles.player_indexes import read_pbp_features
+from analytics.player_profiles.similarity import build_career_similarity_index, build_similarity_embeddings, career_roles
 from config import DATA_STATIC_DIR
 from analytics.player_profiles.storage import ProfileStorage, StorageConfig
 
@@ -273,10 +274,11 @@ class PlayerProfilePipeline:
         self.storage.write_parquet("features/player_similarity_features.parquet", embedding_features)
         embeddings, _pca = build_similarity_embeddings(career, embedding_features)
         self.storage.write_parquet("embeddings/player_similarity_embeddings.parquet", embeddings)
-        similar = build_similarity_index(
+        similar = build_career_similarity_index(
             career,
-            embeddings,
-            embedding_features,
+            normalized,
+            read_pbp_features(),
+            career_roles(career),
             k=self.config.k_similar,
         )
         self.storage.write_json("embeddings/player_similarity_index.json", similar)

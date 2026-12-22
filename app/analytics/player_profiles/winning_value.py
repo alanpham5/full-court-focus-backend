@@ -6,7 +6,11 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from config import PLAYER_PBP_FEATURES_PATH
+import json
+
+from analytics.player_profiles.archetypes import height_bucket
+from analytics.player_profiles.features import height_to_inches
+from config import PLAYER_PBP_FEATURES_PATH, PLAYER_PROFILES_PATH
 
 FREE_THROW_TRIP = 0.44
 
@@ -19,7 +23,8 @@ POSSESSION_CREDIT = {
     "PF": -0.5,
 }
 
-VALUE_COMPONENTS = ("scoring", "playmaking", "ball_security", "rebounding", "defense", "impact")
+LEDGER_COMPONENTS = ("scoring", "playmaking", "ball_security", "rebounding", "defense", "impact")
+VALUE_COMPONENTS = (*LEDGER_COMPONENTS, "role")
 
 RIM_POINTS_PER_MISS = 2.0
 DEFLECTION_CREDIT = 0.5
@@ -45,9 +50,13 @@ PLAY_TYPE_COLUMNS = tuple(f"pt_{kind}_{name}" for name, _ in PLAY_TYPES for kind
 PLAY_TYPE_MIN_SHARE = 0.04
 PLAY_TYPE_LIMIT = 6
 SHOT_TYPES = ("rim", "midrange", "three", "free_throw")
+SHOT_ZONES = ("restricted_area", "paint", "midrange", "left_corner3", "right_corner3", "above_break3")
+ZONE_COLUMNS = tuple(f"zone_{zone}_{stat}" for zone in SHOT_ZONES for stat in ("fgm", "fga", "lg_pct", "lg_share"))
+ZONE_STATS = ("made", "att", "xmade", "xatt")
 PBP_COLUMNS = (
     "rim_fga",
     "rim_fgm",
+    *ZONE_COLUMNS,
     "pt_total_poss",
     *PLAY_TYPE_COLUMNS,
     "rim_contests",
@@ -61,12 +70,22 @@ PBP_COLUMNS = (
 )
 
 GAIN_SOURCES = ("scoring", "playmaking", "rebounding", "defense")
+SKILL_PARTS = {
+    "scoring": ("volume", "efficiency"),
+    "playmaking": ("assists", "hockey_assists"),
+    "rebounding": ("offensive", "defensive"),
+    "defense": ("blocks", "steals", "fouls"),
+}
 
 ROTATION_MINUTES = 1000.0
 FULL_SEASON_LEADER_MINUTES = 2000.0
 PERCENTILE_PRIOR_MINUTES = 500.0
 CAREER_POOL_MINUTES = 3000.0
 USAGE_EFFICIENCY_RELIEF = 0.012
+ROLE_PRIOR_MINUTES = 500.0
+STARTER_MINUTES_PER_GAME = 32.0
+BENCH_DISCOUNT_PER_MINUTE = 0.1
+MINUTES_PER_GAME_CAP = 40.0
 MAP_POOL_LIMIT = 320
 
 BOX_COLUMNS = ("MIN", "PTS", "FGM", "FGA", "FTM", "FTA", "FG3M", "FG3A", "OREB", "DREB", "AST", "STL", "BLK", "TOV", "PF")
@@ -97,11 +116,41 @@ def _rotation_mask(seasons: pd.Series, minutes: pd.Series) -> pd.Series:
     return minutes >= ROTATION_MINUTES * season_progress
 
 
+def _minutes_per_game(frame: pd.DataFrame, minutes: pd.Series) -> pd.Series:
+    games = pd.to_numeric(frame["GP"], errors="coerce") if "GP" in frame.columns else pd.Series(np.nan, index=frame.index)
+    return (minutes / games.where(games > 0)).fillna(0.0).clip(upper=MINUTES_PER_GAME_CAP)
+
+
+def _expected_for_role(rates: pd.Series, minutes_per_game: pd.Series, minutes: pd.Series, seasons: pd.Series) -> pd.Series:
+    expected = pd.Series(0.0, index=rates.index)
+    for _, index in seasons.groupby(seasons).groups.items():
+        weights = np.sqrt(minutes.loc[index].clip(lower=0.0).to_numpy())
+        design = np.column_stack([np.ones(len(index)), minutes_per_game.loc[index].to_numpy()])
+        coefficients, *_ = np.linalg.lstsq(design * weights[:, None], rates.loc[index].to_numpy() * weights, rcond=None)
+        expected.loc[index] = design @ coefficients
+    return expected
+
+
+def role_adjusted_rate(raw: pd.Series, minutes_per_game: pd.Series, minutes: pd.Series, seasons: pd.Series) -> pd.Series:
+    bench_discount = BENCH_DISCOUNT_PER_MINUTE * (STARTER_MINUTES_PER_GAME - minutes_per_game).clip(lower=0.0)
+    discounted = raw - bench_discount
+    expected = _expected_for_role(discounted, minutes_per_game, minutes, seasons)
+    return (minutes * discounted + ROLE_PRIOR_MINUTES * expected) / (minutes + ROLE_PRIOR_MINUTES)
+
+
 def _percentile_within(values: np.ndarray, pool: np.ndarray) -> np.ndarray:
     if pool.size == 0:
         return np.full(values.shape, 50.0)
     ordered = np.sort(pool)
     return 100.0 * np.searchsorted(ordered, values, side="right") / ordered.size
+
+
+def _rotation_percentile(values: pd.Series, seasons: pd.Series, rotation: pd.Series) -> pd.Series:
+    percentiles = pd.Series(50.0, index=values.index)
+    for _, index in seasons.groupby(seasons).groups.items():
+        pool = values.loc[index][rotation.loc[index]].to_numpy()
+        percentiles.loc[index] = _percentile_within(values.loc[index].to_numpy(), pool)
+    return percentiles
 
 
 @lru_cache(maxsize=1)
@@ -172,6 +221,69 @@ def _shot_type_columns(frame: pd.DataFrame, box: pd.DataFrame, break_even: pd.Se
         frame[f"shot_{name}_made36"] = _per36(made, minutes)
         frame[f"shot_{name}_att36"] = _per36(attempts, minutes)
     frame["shot_has_zones"] = has_zones
+    _zone_columns(frame, box)
+
+
+def _zone_columns(frame: pd.DataFrame, box: pd.DataFrame) -> None:
+    minutes = box.MIN
+    zone_attempts = sum(frame[f"zone_{zone}_fga"] for zone in SHOT_ZONES)
+    zoned = zone_attempts.notna()
+    for zone in SHOT_ZONES:
+        made, attempts = frame[f"zone_{zone}_fgm"], frame[f"zone_{zone}_fga"]
+        frame[f"zone_{zone}_made"] = _per36(made, minutes).where(zoned)
+        frame[f"zone_{zone}_att"] = _per36(attempts, minutes).where(zoned)
+        frame[f"zone_{zone}_xmade"] = _per36(attempts * frame[f"zone_{zone}_lg_pct"], minutes).where(zoned)
+        frame[f"zone_{zone}_xatt"] = _per36(zone_attempts * frame[f"zone_{zone}_lg_share"], minutes).where(zoned)
+    season_totals = pd.DataFrame({"FTM": box.FTM, "FTA": box.FTA, "FGA": box.FGA, "SEASON": frame["SEASON"]}).groupby("SEASON").sum()
+    league_ft_pct = frame["SEASON"].map(season_totals["FTM"] / season_totals["FTA"].where(season_totals["FTA"] > 0))
+    league_ft_rate = frame["SEASON"].map(season_totals["FTA"] / season_totals["FGA"].where(season_totals["FGA"] > 0))
+    frame["zone_free_throw_made"] = _per36(box.FTM, minutes)
+    frame["zone_free_throw_att"] = _per36(box.FTA, minutes)
+    frame["zone_free_throw_xmade"] = _per36(box.FTA * league_ft_pct, minutes)
+    frame["zone_free_throw_xatt"] = _per36(box.FGA * league_ft_rate, minutes)
+    frame["zone_field_goal_att"] = _per36(box.FGA, minutes)
+
+
+def _zone_value_columns() -> list[str]:
+    return [f"zone_{zone}_{stat}" for zone in (*SHOT_ZONES, "free_throw") for stat in ZONE_STATS] + ["zone_field_goal_att"]
+
+
+def _ratio(numerator: float, denominator: float) -> float | None:
+    return round(float(numerator / denominator), 4) if denominator and denominator > 0 and pd.notna(numerator) else None
+
+
+def _zone_entries(row: pd.Series) -> list[dict[str, Any]]:
+    total = sum(float(row[f"zone_{zone}_att"]) for zone in SHOT_ZONES if pd.notna(row[f"zone_{zone}_att"]))
+    if total <= 0:
+        return []
+    entries = []
+    for zone in SHOT_ZONES:
+        made, attempts = float(row[f"zone_{zone}_made"]), float(row[f"zone_{zone}_att"])
+        entries.append(
+            {
+                "key": zone,
+                "made": round(made, 2),
+                "attempts": round(attempts, 2),
+                "pct": _ratio(made, attempts),
+                "league_pct": _ratio(float(row[f"zone_{zone}_xmade"]), attempts) if attempts > 0 else None,
+                "share": _ratio(attempts, total),
+                "league_share": _ratio(float(row[f"zone_{zone}_xatt"]), total),
+            }
+        )
+    made, attempts = float(row["zone_free_throw_made"]), float(row["zone_free_throw_att"])
+    field_goals = float(row["zone_field_goal_att"])
+    entries.append(
+        {
+            "key": "free_throw",
+            "made": round(made, 2),
+            "attempts": round(attempts, 2),
+            "pct": _ratio(made, attempts),
+            "league_pct": _ratio(float(row["zone_free_throw_xmade"]), attempts) if attempts > 0 else None,
+            "share": _ratio(attempts, field_goals),
+            "league_share": _ratio(float(row["zone_free_throw_xatt"]), field_goals),
+        }
+    )
+    return entries
 
 
 def _league_play_type_ppp(frame: pd.DataFrame) -> None:
@@ -180,6 +292,133 @@ def _league_play_type_ppp(frame: pd.DataFrame) -> None:
         points = possessions * frame[f"pt_ppp_{name}"].fillna(0.0)
         totals = pd.DataFrame({"points": points, "poss": possessions, "SEASON": frame["SEASON"]}).groupby("SEASON").sum()
         frame[f"pt_league_{name}"] = frame["SEASON"].map(totals["points"] / totals["poss"].where(totals["poss"] > 0))
+
+
+def _part_column(skill: str, part: str, kind: str = "pva_part") -> str:
+    return f"{kind}_{skill}_{part}"
+
+
+def _skill_part_columns(frame: pd.DataFrame, box: pd.DataFrame, ppp: pd.Series, break_even: pd.Series, usage: pd.Series, rotation_usage: pd.Series, terms: dict[str, pd.Series]) -> None:
+    minutes = box.MIN
+    seasons = frame["SEASON"]
+    shot_possessions = box.FGA + FREE_THROW_TRIP * box.FTA
+    true_shooting = (box.PTS / (2.0 * shot_possessions.where(shot_possessions > 0)))
+    season_totals = pd.DataFrame({"PTS": box.PTS, "shots": shot_possessions, "SEASON": seasons}).groupby("SEASON").sum()
+    league_true_shooting = seasons.map(season_totals["PTS"] / (2.0 * season_totals["shots"].where(season_totals["shots"] > 0)))
+    parts = {
+        ("scoring", "volume"): (_per36((ppp - break_even) * shot_possessions, minutes), usage, rotation_usage),
+        ("scoring", "efficiency"): (_per36(box.PTS - ppp * shot_possessions, minutes), true_shooting, league_true_shooting),
+        ("playmaking", "assists"): (_per36(ppp * POSSESSION_CREDIT["AST"] * box.AST, minutes), _per36(box.AST, minutes), None),
+        ("playmaking", "hockey_assists"): (terms["hockey_assists"], frame["secondary_ast_per36"], None),
+        ("rebounding", "offensive"): (_per36(ppp * POSSESSION_CREDIT["OREB"] * box.OREB, minutes), _per36(box.OREB, minutes), None),
+        ("rebounding", "defensive"): (_per36(ppp * POSSESSION_CREDIT["DREB"] * box.DREB, minutes), _per36(box.DREB, minutes), None),
+        ("defense", "blocks"): (_per36(ppp * POSSESSION_CREDIT["BLK"] * box.BLK, minutes) + terms["rim_protection"], _per36(box.BLK, minutes), None),
+        ("defense", "steals"): (_per36(ppp * POSSESSION_CREDIT["STL"] * box.STL, minutes) + terms["deflections"] + terms["charges"], _per36(box.STL, minutes), None),
+        ("defense", "fouls"): (_per36(ppp * POSSESSION_CREDIT["PF"] * box.PF, minutes), _per36(box.PF, minutes), None),
+    }
+    for (skill, part), (value, rate, league) in parts.items():
+        frame[_part_column(skill, part)] = value
+        frame[_part_column(skill, part, "part_rate")] = rate
+        frame[_part_column(skill, part, "part_league")] = league if league is not None else np.nan
+
+
+RANKED_COMPONENTS = ("scoring", "playmaking", "rebounding", "defense", "ball_security", "impact")
+RANK_SCOPES = ("league", "height")
+
+
+def _rank_targets() -> dict[str, str]:
+    targets = {"total": "pva_per36"}
+    targets.update({name: f"pva_{name}" for name in RANKED_COMPONENTS})
+    targets.update({f"{skill}.{part}": _part_column(skill, part) for skill, parts in SKILL_PARTS.items() for part in parts})
+    return targets
+
+
+def _height_group(height: Any) -> str | None:
+    return height_bucket(height) if height_to_inches(height) > 0 else None
+
+
+@lru_cache(maxsize=1)
+def _profile_heights() -> dict[str, str]:
+    if not PLAYER_PROFILES_PATH.exists():
+        return {}
+    with PLAYER_PROFILES_PATH.open() as handle:
+        profiles = json.load(handle)
+    return {str(pid): profile.get("height") for pid, profile in profiles.items() if profile.get("height")}
+
+
+def _player_height_groups(frame: pd.DataFrame) -> pd.Series:
+    known = frame.dropna(subset=["HEIGHT"]) if "HEIGHT" in frame.columns else frame.iloc[0:0]
+    latest = known.groupby("player_id")["HEIGHT"].last()
+    heights = {**_profile_heights(), **latest.to_dict()}
+    return pd.Series({pid: _height_group(height) for pid, height in heights.items()}, dtype=object)
+
+
+def _ranks_within(values: pd.Series, minutes: pd.Series, groups: pd.Series, in_pool: pd.Series, prior_minutes: float) -> pd.Series:
+    ranks = pd.Series(np.nan, index=values.index)
+    for _, index in groups.dropna().groupby(groups.dropna()).groups.items():
+        group_values = values.loc[index]
+        pool_mask = in_pool.loc[index]
+        if not pool_mask.any():
+            continue
+        mean = float(group_values[pool_mask].mean())
+        weight = minutes.loc[index]
+        stable = (weight * group_values + prior_minutes * mean) / (weight + prior_minutes)
+        ranks.loc[index] = _percentile_within(stable.to_numpy(), stable[pool_mask].to_numpy())
+    return ranks
+
+
+def _rank_columns(frame: pd.DataFrame, minutes: pd.Series, scopes: dict[str, pd.Series], in_pool: pd.Series) -> pd.DataFrame:
+    columns = {}
+    for scope, groups in scopes.items():
+        for key, column in _rank_targets().items():
+            prior = 0.0 if key == "total" else PERCENTILE_PRIOR_MINUTES
+            columns[f"rank|{scope}|{key}"] = _ranks_within(frame[column].astype(float), minutes, groups, in_pool, prior)
+    return pd.DataFrame(columns, index=frame.index)
+
+
+def _measured(row: pd.Series, key: str) -> bool:
+    if "." not in key:
+        return True
+    skill, part = key.split(".")
+    return not pd.isna(row[_part_column(skill, part, "part_rate")])
+
+
+def _rank_payload(row: pd.Series) -> dict[str, dict[str, int]]:
+    return {
+        scope: {
+            key: int(round(float(row[f"rank|{scope}|{key}"])))
+            for key in _rank_targets()
+            if not pd.isna(row[f"rank|{scope}|{key}"]) and _measured(row, key)
+        }
+        for scope in RANK_SCOPES
+    }
+
+
+def _part_value_columns() -> list[str]:
+    return [_part_column(skill, part) for skill, parts in SKILL_PARTS.items() for part in parts]
+
+
+def _part_rate_columns() -> list[str]:
+    return [_part_column(skill, part, kind) for skill, parts in SKILL_PARTS.items() for part in parts for kind in ("part_rate", "part_league")]
+
+
+def _optional(value: Any, digits: int) -> float | None:
+    return None if value is None or pd.isna(value) else round(float(value), digits)
+
+
+def _breakdown(row: pd.Series) -> dict[str, list[dict[str, Any]]]:
+    return {
+        skill: [
+            {
+                "key": part,
+                "value": round(float(row[_part_column(skill, part)]), 2),
+                "rate": _optional(row[_part_column(skill, part, "part_rate")], 3),
+                "league": _optional(row[_part_column(skill, part, "part_league")], 3),
+            }
+            for part in parts
+        ]
+        for skill, parts in SKILL_PARTS.items()
+    }
 
 
 def add_winning_value_columns(season_features: pd.DataFrame, pbp_features: pd.DataFrame | None = None) -> pd.DataFrame:
@@ -210,19 +449,22 @@ def add_winning_value_columns(season_features: pd.DataFrame, pbp_features: pd.Da
     terms = _pbp_terms(frame, box, ppp, seasons, rotation)
     for name, values in terms.items():
         frame[f"pva_pbp_{name}"] = values
+    _skill_part_columns(frame, box, ppp, break_even_efficiency, usage, rotation_usage, terms)
     frame["pva_playmaking"] += terms["hockey_assists"]
     frame["pva_defense"] += terms["rim_protection"] + terms["deflections"] + terms["charges"]
     frame["pva_impact"] = terms["on_off"]
     frame["pva_has_tracking"] = frame["rim_contests"].notna() | frame["deflections_per36"].notna()
-    frame["pva_per36"] = sum(frame[f"pva_{name}"] for name in VALUE_COMPONENTS)
+    raw = sum(frame[f"pva_{name}"] for name in LEDGER_COMPONENTS)
+    minutes_per_game = _minutes_per_game(frame, minutes)
+    frame["pva_raw_per36"] = raw
+    frame["pva_minutes_per_game"] = minutes_per_game
+    frame["pva_role"] = role_adjusted_rate(raw, minutes_per_game, minutes, seasons) - raw
+    frame["pva_per36"] = raw + frame["pva_role"]
 
-    season_mean = frame["pva_per36"][rotation].groupby(seasons[rotation]).mean()
-    prior = seasons.map(season_mean).fillna(frame["pva_per36"].mean())
-    frame["pva_stabilized"] = (minutes * frame["pva_per36"] + PERCENTILE_PRIOR_MINUTES * prior) / (minutes + PERCENTILE_PRIOR_MINUTES)
-    frame["pva_percentile"] = 50.0
-    for season, index in frame.groupby("SEASON").groups.items():
-        pool = frame.loc[index][rotation.loc[index]]["pva_stabilized"].to_numpy()
-        frame.loc[index, "pva_percentile"] = _percentile_within(frame.loc[index, "pva_stabilized"].to_numpy(), pool)
+    frame["pva_percentile"] = _rotation_percentile(frame["pva_per36"], seasons, rotation)
+    raw_prior = seasons.map(raw[rotation].groupby(seasons[rotation]).mean()).fillna(raw.mean())
+    raw_stabilized = (minutes * raw + PERCENTILE_PRIOR_MINUTES * raw_prior) / (minutes + PERCENTILE_PRIOR_MINUTES)
+    frame["pva_ledger_percentile"] = _rotation_percentile(raw_stabilized, seasons, rotation)
 
     frame["pva_total"] = frame["pva_per36"] * minutes / 36.0
     for name in GAIN_SOURCES:
@@ -242,8 +484,8 @@ def with_value_percentile(season_features: pd.DataFrame | None) -> pd.DataFrame 
         return season_features
     values = add_winning_value_columns(season_features)
     enriched = season_features.copy()
-    enriched["pva_percentile"] = values["pva_percentile"].to_numpy()
-    enriched["pva_per36"] = values["pva_per36"].to_numpy()
+    enriched["pva_percentile"] = values["pva_ledger_percentile"].to_numpy()
+    enriched["pva_per36"] = values["pva_raw_per36"].to_numpy()
     return enriched
 
 
@@ -316,24 +558,38 @@ def _possession_value_payload(
     details: dict[str, float],
     tracked: bool,
     shots: list[dict[str, Any]],
+    zones: list[dict[str, Any]],
     play_types: list[dict[str, Any]],
     skill_ranks: dict[str, float],
+    raw_per36: float,
+    minutes_per_game: float,
+    breakdown: dict[str, list[dict[str, Any]]],
+    ranks: dict[str, dict[str, int]],
+    height_group: str | None,
+    height_pool: int,
 ) -> dict[str, Any]:
     return {
         "per36": round(float(per36), 2),
+        "raw_per36": round(float(raw_per36), 2),
+        "minutes_per_game": round(float(minutes_per_game), 1),
         "percentile": round(float(percentile), 1),
         "total": round(float(total), 1),
         "components": {name: round(float(components[name]), 2) for name in VALUE_COMPONENTS},
         "details": {name: round(float(details[name]), 2) for name in PBP_DETAILS},
         "tracked": bool(tracked),
         "shots": shots,
+        "zones": zones,
         "play_types": play_types,
         "label": source_label(components),
         "skill_ranks": {name: round(float(skill_ranks[name]), 1) for name in GAIN_SOURCES},
+        "breakdown": breakdown,
+        "ranks": ranks,
+        "height_group": height_group,
+        "height_pool": int(height_pool),
     }
 
 
-def _season_entry(row: pd.Series) -> dict[str, Any]:
+def _season_entry(row: pd.Series, height_pool: int) -> dict[str, Any]:
     return {
         "possession_value": _possession_value_payload(
             row["pva_per36"],
@@ -343,8 +599,15 @@ def _season_entry(row: pd.Series) -> dict[str, Any]:
             {name: row[f"pva_pbp_{name}"] for name in PBP_DETAILS},
             row["pva_has_tracking"],
             _shot_entries(row, bool(row["shot_has_zones"])),
+            _zone_entries(row),
             _season_play_types(row),
             {name: row[f"pva_{name}_pct"] for name in GAIN_SOURCES},
+            row["pva_raw_per36"],
+            row["pva_minutes_per_game"],
+            _breakdown(row),
+            _rank_payload(row),
+            row["height_group"],
+            height_pool,
         ),
     }
 
@@ -366,6 +629,7 @@ def _map_points(pool: pd.DataFrame, names: pd.Series) -> list[dict[str, Any]]:
         {
             "id": int(pid),
             "name": str(names.get(pid, "")),
+            "group": row.get("height_group"),
             "value": round(float(row["pva_per36"]), 2),
             **{name: round(float(row[f"pva_{name}"]), 2) for name in GAIN_SOURCES},
         }
@@ -400,9 +664,16 @@ def _career_play_types(frame: pd.DataFrame) -> dict[str, list[dict[str, Any]]]:
     return out
 
 
-def _career_entries(frame: pd.DataFrame) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
+def _career_rates(frame: pd.DataFrame, minutes: pd.Series) -> pd.DataFrame:
+    rates = frame[_part_rate_columns()].astype(float)
+    numerator = rates.fillna(0.0).mul(minutes, axis=0).groupby(frame["player_id"]).sum()
+    denominator = rates.notna().mul(minutes, axis=0).groupby(frame["player_id"]).sum()
+    return numerator / denominator.where(denominator > 0)
+
+
+def _career_entries(frame: pd.DataFrame, height_groups: pd.Series) -> tuple[dict[str, dict[str, Any]], list[dict[str, Any]]]:
     shot_columns = [f"{prefix}{name}{suffix}" for name in SHOT_TYPES for prefix, suffix in (("pva_shot_", ""), ("shot_", "_made36"), ("shot_", "_att36"))]
-    weighted_columns = ["pva_per36", *[f"pva_{name}" for name in VALUE_COMPONENTS], *[f"pva_pbp_{name}" for name in PBP_DETAILS], *shot_columns]
+    weighted_columns = ["pva_per36", "pva_raw_per36", *_part_value_columns(), *[f"pva_{name}" for name in VALUE_COMPONENTS], *[f"pva_pbp_{name}" for name in PBP_DETAILS], *shot_columns, *_zone_value_columns()]
     tracked = frame.groupby("player_id")["pva_has_tracking"].any()
     zoned = frame.groupby("player_id")["shot_has_zones"].all()
     minutes = frame["MIN"].astype(float).clip(lower=0.0)
@@ -411,10 +682,17 @@ def _career_entries(frame: pd.DataFrame) -> tuple[dict[str, dict[str, Any]], lis
     weighted["MIN"] = minutes
     sums = weighted.groupby("player_id").sum()
     total_minutes = sums.pop("MIN")
+    games = pd.to_numeric(frame["GP"], errors="coerce").fillna(0.0) if "GP" in frame.columns else pd.Series(0.0, index=frame.index)
+    total_games = games.groupby(frame["player_id"]).sum()
     careers = sums.div(total_minutes.where(total_minutes > 0), axis=0).fillna(0.0)
+    careers = careers.join(_career_rates(frame, minutes))
     names = frame.groupby("player_id")["PLAYER_NAME"].last() if "PLAYER_NAME" in frame.columns else pd.Series(dtype=str)
 
     in_pool = total_minutes >= CAREER_POOL_MINUTES
+    careers["height_group"] = careers.index.map(height_groups)
+    league_scope = pd.Series("all", index=careers.index)
+    careers = careers.join(_rank_columns(careers, total_minutes, {"league": league_scope, "height": careers["height_group"]}, in_pool))
+    career_pool_sizes = careers.loc[in_pool, "height_group"].value_counts()
     pool = careers.loc[in_pool, "pva_per36"].to_numpy()
     pool_mean = float(pool.mean()) if pool.size else 0.0
     stabilized = (total_minutes * careers["pva_per36"] + PERCENTILE_PRIOR_MINUTES * pool_mean) / (total_minutes + PERCENTILE_PRIOR_MINUTES)
@@ -439,8 +717,15 @@ def _career_entries(frame: pd.DataFrame) -> tuple[dict[str, dict[str, Any]], lis
                 {name: row[f"pva_pbp_{name}"] for name in PBP_DETAILS},
                 tracked.get(pid, False),
                 _shot_entries(row, bool(zoned.get(pid, False))),
+                _zone_entries(row),
                 play_types.get(pid, []),
                 {name: skill_ranks[name][position] for name in GAIN_SOURCES},
+                row["pva_raw_per36"],
+                row["minutes"] / total_games[pid] if total_games.get(pid, 0) > 0 else 0.0,
+                _breakdown(row),
+                _rank_payload(row),
+                row["height_group"],
+                int(career_pool_sizes.get(row["height_group"], 0)),
             ),
         }
     return entries, _map_points(careers[in_pool], names)
@@ -453,11 +738,18 @@ def build_winning_value_index(season_features: pd.DataFrame) -> dict[str, dict]:
     frame = add_winning_value_columns(season_features)
     frame["player_id"] = pd.to_numeric(frame["PLAYER_ID"], errors="coerce").fillna(0).astype(int).astype(str)
     frame = frame.sort_values(["player_id", "SEASON"])
+    height_groups = _player_height_groups(frame)
+    frame["height_group"] = frame["player_id"].map(height_groups)
+    season_groups = frame["SEASON"].astype(str)
+    height_scope = (season_groups + "|" + frame["height_group"]).where(frame["height_group"].notna())
+    minutes = frame["MIN"].astype(float).clip(lower=0.0)
+    frame = frame.join(_rank_columns(frame, minutes, {"league": season_groups, "height": height_scope}, frame["in_rotation"]))
+    pool_sizes = height_scope[frame["in_rotation"]].value_counts()
 
     seasons: dict[str, dict[str, Any]] = {}
     timelines: dict[str, list[dict[str, Any]]] = {}
-    for _, row in frame.iterrows():
-        entry = _season_entry(row)
+    for position, (_, row) in enumerate(frame.iterrows()):
+        entry = _season_entry(row, int(pool_sizes.get(height_scope.iloc[position], 0)))
         seasons[f"{row['player_id']}|{row['SEASON']}"] = entry
         timelines.setdefault(row["player_id"], []).append(_timeline_point(row))
 
@@ -468,7 +760,7 @@ def build_winning_value_index(season_features: pd.DataFrame) -> dict[str, dict]:
         pool = group.set_index("player_id").assign(minutes=group["MIN"].to_numpy())
         maps[season] = _map_points(pool, names)
 
-    careers, career_map = _career_entries(frame)
+    careers, career_map = _career_entries(frame, height_groups)
     maps["career"] = career_map
     return {"seasons": seasons, "careers": careers, "timelines": timelines, "maps": maps}
 

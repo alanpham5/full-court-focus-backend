@@ -31,9 +31,8 @@ from analytics.draft_year import (
     normalize_prospects_payload,
 )
 from analytics.similarity_scoring import similarity_pct
+from analytics.prospect_model import load_prospect_model, nba_value_quality, projection_quality
 from analytics.player_profiles.archetypes import (
-    calculate_adjusted_pfv,
-    calculate_apfv_batch,
     calculate_apfv_batch_by_height,
     calculate_impact_pfv,
     calculate_prospect_impact_adjusted_pfv,
@@ -844,47 +843,13 @@ class ProspectsPipeline:
     def prospect_quality_scores(
         self, prospects: pd.DataFrame, *, bucket: bool = True
     ) -> np.ndarray:
-        pfv_keys = ["pts_per36", "reb_per36", "ast_per36", "blk_per36", "stl_per36", "ts_pct"]
-        pfv_pct_arrays = {}
-        for col in pfv_keys:
-            if col in prospects.columns:
-                pfv_pct_arrays[col] = prospects[col].to_numpy(dtype=float)
-        adjusted_pfvs = []
-        for i in range(len(prospects)):
-            metrics = {}
-            for col in pfv_keys:
-                if col in pfv_pct_arrays:
-                    val = float(pfv_pct_arrays[col][i])
-                    pct = _percentile_of_score(pfv_pct_arrays[col], val)
-                    metrics[col] = {"value": val, "percentile": pct}
-            mpg_val = float(prospects.iloc[i]["mpg"])
-            mpg_arr = prospects["mpg"].to_numpy(dtype=float)
-            metrics["mpg"] = {"value": mpg_val, "percentile": _percentile_of_score(mpg_arr, mpg_val)}
-            gp_val = float(prospects.iloc[i].get("gp", prospects.iloc[i].get("GP", 0)) or 0)
-            metrics["gp"] = {"value": gp_val, "percentile": 0.0}
-            metrics["team"] = str(prospects.iloc[i].get("team", "") or prospects.iloc[i].get("Team", "") or "")
-            adjusted_pfvs.append(calculate_adjusted_pfv(metrics, is_prospect=True))
-
-        if not bucket:
-            return np.array(calculate_apfv_batch(adjusted_pfvs))
-        prospect_height_buckets = [height_bucket(h) for h in prospects["height"]]
-        return np.array(calculate_apfv_batch_by_height(adjusted_pfvs, prospect_height_buckets))
+        return projection_quality(load_prospect_model(), self.comp_draft_year(), prospects["prospect_id"])
 
     def nba_quality_scores(self, nba: pd.DataFrame, *, bucket: bool = True) -> np.ndarray:
-        nba_adjusted_pfvs = []
-        for j in range(len(nba)):
-            row_j = nba.iloc[j]
-            metrics_j = {}
-            for col in SIMILARITY_FEATURES:
-                val = float(row_j.get(col, 0.0))
-                pct = float(row_j.get(f"{col}_global_pctile", 0.0))
-                metrics_j[col] = {"value": val, "percentile": pct}
-            nba_adjusted_pfvs.append(calculate_adjusted_pfv(metrics_j, is_prospect=False))
+        return nba_value_quality(nba["player_id"])
 
-        if not bucket:
-            return np.array(calculate_apfv_batch(nba_adjusted_pfvs))
-        nba_height_buckets = [height_bucket(h) for h in nba["height"]]
-        return np.array(calculate_apfv_batch_by_height(nba_adjusted_pfvs, nba_height_buckets))
+    def comp_draft_year(self) -> int:
+        return getattr(self, "draft_year_override", None) or self._resolve_draft_class_year(None)
 
     def _build_similarity_payload(
         self,
@@ -1354,6 +1319,11 @@ class ProspectsPipeline:
 
         self.write_outputs(prospects, scraped_year=scraped_year)
         logger.info("Saved %s prospects datasets.", len(prospects))
+
+        from pipelines.prospect_model_pipeline import rebuild_prospect_model
+
+        rebuild_prospect_model(refresh_current=True)
+        prospects = self.recompute_comps_from_cache()
 
         n_prospects = len(prospects)
         print(f"✓ Prospects completed: {n_prospects}/{n_prospects} prospects processed.")

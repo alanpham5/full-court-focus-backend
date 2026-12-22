@@ -26,6 +26,7 @@ from analytics.player_profiles.archetypes import (
     height_bucket,
 )
 from analytics.skill_ratings import SKILL_AXES, compute_skill_ratings
+from analytics.prospect_model import load_prospect_model, prospect_model_fields
 from models.schemas import PlayerMetricValue
 
 router = APIRouter(prefix="/draft", tags=["draft"])
@@ -54,6 +55,10 @@ class ProspectListItem(BaseModel):
     role: str = ""
     pick: int | None = None
     apfv: float | None = None
+    projection: float | None = None
+    rotation_chance: float | None = None
+    generated_per36: float | None = None
+    generated_percentile: int | None = None
     box_score: dict[str, PlayerMetricValue]
     skill_ratings: dict[str, float]
     nba_player_id: int | None = None
@@ -62,6 +67,23 @@ class ProspectListItem(BaseModel):
 
 
 NAME_SUFFIXES = {"jr", "sr", "ii", "iii", "iv"}
+
+
+def _prospect_model(request: Request) -> dict | None:
+    if not hasattr(request.app.state, "prospect_model"):
+        request.app.state.prospect_model = load_prospect_model()
+    return request.app.state.prospect_model
+
+
+def _model_summary(fields: dict) -> dict:
+    projection = fields.get("projection") or {}
+    value = fields.get("generated_value") or {}
+    return {
+        "projection": projection.get("percentile"),
+        "rotation_chance": projection.get("rotation_chance"),
+        "generated_per36": value.get("per36"),
+        "generated_percentile": value.get("percentile"),
+    }
 
 
 def _name_key(name: str) -> str:
@@ -365,6 +387,8 @@ def list_prospects(request: Request, year: int | None = None):
             )
     else:
         all_prospects = _prospects(request)
+    class_year = year if year is not None else _draft_class_year(request)
+    model = _prospect_model(request)
 
     raws = [_ensure_pfv_apfv_in_raw_stats(p, request) for p in all_prospects]
     population = {
@@ -395,6 +419,7 @@ def list_prospects(request: Request, year: int | None = None):
                 role=p.get("role", ""),
                 pick=p.get("pick"),
                 apfv=apfv,
+                **_model_summary(prospect_model_fields(model, class_year, p["prospect_id"])),
                 box_score=box_score,
                 skill_ratings=_prospect_skill_ratings(p, request, apfv),
                 **nba_outcome(request, p["player_name"], year),
@@ -456,6 +481,10 @@ def get_prospect(prospect_id: str, request: Request):
     prospect["raw_stats"] = raw
     prospect["scoring_by_shot"] = prospect_scoring_by_shot(request, raw)
     prospect["skill_ratings"] = _prospect_skill_ratings(prospect, request, raw.get("apfv"))
+    model = _prospect_model(request)
+    prospect.update(prospect_model_fields(model, draft_year, prospect_id))
+    prospect["value_map"] = (model or {}).get("value_maps", {}).get(str(draft_year), [])
+    prospect["projection_meta"] = (model or {}).get("projection", {}).get("validation")
 
     prospect.pop("pfv", None)
     prospect.pop("apfv", None)
